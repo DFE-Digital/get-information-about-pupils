@@ -42,9 +42,18 @@ public sealed class IngestFolder
     public string Name { get; }
 
     /// <summary>
-    /// What the name of every zip uploaded to the folder must start with; case-sensitive.
+    /// What the name of every zip uploaded to the folder must start with, ignoring case; see <see cref="AcceptsZipName"/>.
     /// </summary>
     public string ZipNamePrefix { get; }
+
+    /// <summary>
+    /// Whether a zip with this name can be uploaded to the folder: it starts with <see cref="ZipNamePrefix"/>.
+    /// </summary>
+    /// <remarks>
+    /// Case is ignored, as the old pipeline's Data Factory <c>startswith</c> check ignored it; production's phonics
+    /// zips are named e.g. <c>NPD_Phonics_2024_U_GIAP.zip</c>.
+    /// </remarks>
+    public bool AcceptsZipName(string zipName) => zipName.StartsWith(ZipNamePrefix, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// The datasets the folder's data files can contain.

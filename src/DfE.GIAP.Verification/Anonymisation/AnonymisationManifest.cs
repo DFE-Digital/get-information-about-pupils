@@ -39,7 +39,7 @@ public sealed record AnonymisationManifest(IReadOnlyList<ManifestFile> Files)
             (IngestFolder folder, string zipName) = IngestFolder.ParseFilePath(file.Target);
             string legacyFolder = AnonymisationStorage.LegacyFolderName(folder);
 
-            if (!zipName.StartsWith(folder.ZipNamePrefix, StringComparison.Ordinal) || zipName.Contains('/'))
+            if (!folder.AcceptsZipName(zipName) || zipName.Contains('/'))
             {
                 throw new FormatException($"'{file.Target}' isn't a zip the {folder.Name} folder accepts.");
             }
