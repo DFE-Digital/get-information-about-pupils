@@ -68,7 +68,14 @@
                 "TLevelQualHrs"
             ],
             "codes": [
-                "CensusTerm"
+                "CensusTerm",
+                "Language",
+                "Ethnicity",
+                "PrimarySENtype",
+                "SecondarySENtype",
+                "Phase",
+                "EnrolStatus",
+                "SENprovision"
             ]
         },
         "eyfsp": {
@@ -384,6 +391,9 @@
                 "WRITPROGSCORE_EM",
                 "WRITPROGSCORE_EM_ADJUSTED",
                 "RECORD_ID"
+            ],
+            "codes": [
+                "SENTYPE"
             ]
         },
         "ks4": {
@@ -755,6 +765,9 @@
                 "KS4_PASS_91",
                 "KS4_SENE",
                 "KS4_SENK"
+            ],
+            "codes": [
+                "KS4_FLANG"
             ]
         },
         "mtc": {
@@ -883,6 +896,9 @@
                 "ACAD_YEAR",
                 "Sex",
                 "NCYear",
+                "SEN_PROVISION"
+            ],
+            "codes": [
                 "SEN_PROVISION"
             ]
         },
