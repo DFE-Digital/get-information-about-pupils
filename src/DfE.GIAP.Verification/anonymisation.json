@@ -59,6 +59,9 @@
                 "Funding_Basis_ECO",
                 "Funding_Basis_HSD",
                 "Funding_Basis_LAA"
+            ],
+            "codes": [
+                "CensusTerm"
             ]
         },
         "eyfsp": {

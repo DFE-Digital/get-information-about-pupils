@@ -72,6 +72,9 @@ public class AnonymisationClassificationTests
     [InlineData("""{ "folders": { "ks2": { "subject": "LA", "keep": ["LA"] } } }""")]
     [InlineData("""{ "folders": { "ks2": { "sex": "GENDER", "transform": { "GENDER": "blank" } } } }""")]
     [InlineData("""{ "folders": { "ks2": { "sex": ["GENDER", "SEX"], "keep": ["GENDER"] } } }""")]
+    // A code column must be kept
+    [InlineData("""{ "folders": { "census": { "transform": { "CensusTerm": "blank" }, "codes": ["CensusTerm"] } } }""")]
+    [InlineData("""{ "folders": { "census": { "codes": ["CensusTerm"] } } }""")]
     [InlineData("""{ "folders": { "ks2": { "transform": { "DOB": "shuffle" } } } }""")]
     public void Parse_AnInvalidClassification_Throws(string json) =>
         Assert.ThrowsAny<Exception>(() => AnonymisationClassification.Parse(json));

@@ -15,14 +15,22 @@ public sealed record PmrFormat(IdentifierFormat Source, IdentifierFormat Target)
 /// <param name="Subject">The column that identifies the pupil or learner, so their names and DOB are replaced the same way in every file; if any.</param>
 /// <param name="SexColumns">The columns that can have the pupil's sex, to choose their fake forenames; a file's first one
 /// is used. Files of the same dataset name it differently from year to year, e.g. <c>Gender</c> then <c>Sex</c>.</param>
+/// <param name="CodeColumns">Kept columns whose values are codes from a fixed list, which a real name can match by
+/// chance, e.g. a pupil called Autumn in a <c>CensusTerm</c> of <c>Autumn</c>. They aren't checked for real names or
+/// identifiers.</param>
 public sealed record FolderClassification(
     string? Subject,
     IReadOnlyList<string> SexColumns,
-    IReadOnlyDictionary<string, ColumnTransform> Columns)
+    IReadOnlyDictionary<string, ColumnTransform> Columns,
+    IReadOnlyCollection<string>? CodeColumns = null)
 {
+    private readonly HashSet<string> _codeColumns = new(CodeColumns ?? [], StringComparer.OrdinalIgnoreCase);
+
     /// <returns><see langword="null"/> if the column isn't classified.</returns>
     public ColumnTransform? GetTransform(string column) =>
         Columns.TryGetValue(column, out ColumnTransform transform) ? transform : null;
+
+    public bool IsCodeColumn(string column) => _codeColumns.Contains(column);
 }
 
 /// <summary>
@@ -105,7 +113,15 @@ public sealed class AnonymisationClassification
                 throw new FormatException($"{folderName} has a PMR column, but there are no PMR formats.");
             }
 
-            folders[folderName] = new FolderClassification(folder.Subject, folder.Sex ?? [], columns);
+            foreach (string codeColumn in folder.Codes ?? [])
+            {
+                if (!columns.TryGetValue(codeColumn, out ColumnTransform codeTransform) || codeTransform != ColumnTransform.Keep)
+                {
+                    throw new FormatException($"The code column of {folderName}, '{codeColumn}', must be kept.");
+                }
+            }
+
+            folders[folderName] = new FolderClassification(folder.Subject, folder.Sex ?? [], columns, folder.Codes);
         }
 
         return new AnonymisationClassification(pmrFormats, folders);
@@ -152,7 +168,8 @@ public sealed class AnonymisationClassification
         string? Subject,
         [property: JsonConverter(typeof(StringOrListConverter))] List<string>? Sex,
         Dictionary<string, ColumnTransform>? Transform,
-        List<string>? Keep);
+        List<string>? Keep,
+        List<string>? Codes);
 
     // "sex" can be one column or a list of them
     private sealed class StringOrListConverter : JsonConverter<List<string>>

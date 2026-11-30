@@ -238,6 +238,9 @@ can't reach test.
 Column names are matched case-insensitively. `subject` is the PMR or ULN column: a pupil's fake names and DOB are chosen
 from their real identifier, so they're the same in every file. `sex` is used to choose fake forenames; it can be a list,
 e.g. `["GENDER", "SEX"]`, as a dataset's files name it differently from year to year, and a file's first one is used.
+`codes` lists kept columns whose values come from a fixed list of codes that a real name can match, e.g. `CensusTerm`
+(a pupil called Autumn in the autumn census); they aren't part of the last check below. Only add a column whose values
+you know are codes.
 
 | Transform | |
 | --- | --- |
