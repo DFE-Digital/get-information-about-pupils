@@ -174,6 +174,9 @@ Every column in a row is stored in the record's `data`, not just the identifying
 - Values are trimmed and stored as strings exactly as they are in the file. An empty value is `null`; anything else,
   including the text `NULL`, is kept.
 - Dots in column names are replaced with underscores, as the old pipeline did.
+- A column with no name is skipped, as are values past the last column. Production's FE files' headers end with a tab,
+  which makes an empty last column; the old pipeline's Spark reader named it `_c<n>`, and as its values were all empty,
+  it doesn't appear in what was written to Cosmos. A value in such a column isn't kept.
 - `DOB`, and `EntryDate` if the file has it, are written as `yyyy-MM-ddT00:00:00.000Z`. An `EntryDate` that isn't a
   valid date is written as `null`.
 - A row with no academic year keeps `null` in `data`, but its record is stored under the file's academic year.
