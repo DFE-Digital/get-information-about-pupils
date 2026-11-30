@@ -112,10 +112,23 @@ public sealed class DataFileAnonymiser(ValueAnonymiser values)
             if (value.Length > 0 && originals.TryGetValue(value, out int source))
             {
                 // Names the columns, never the value
-                throw new AnonymisationException($"Row {row} would still have the real value of '{header[source]}', in '{header[i]}'.");
+                throw new AnonymisationException(
+                    $"Row {row} would still have the real value of '{header[source]}', in '{header[i]}'. " +
+                    $"It's shaped `{Describe(value)}`, and {(replacements[i] is null ? "wasn't" : "was")} replaced in '{header[i]}'.");
             }
         }
     }
+
+    // A value's shape, to diagnose a failed check without the value: 9, A and a for ASCII digits and letters, X for any
+    // other letter, ASCII punctuation and spaces as they are, and anything else (e.g. a non-breaking space) as \uXXXX
+    internal static string Describe(string value) =>
+        string.Concat(value.Select(c =>
+            char.IsAsciiDigit(c) ? "9"
+            : char.IsAsciiLetterUpper(c) ? "A"
+            : char.IsAsciiLetterLower(c) ? "a"
+            : char.IsLetter(c) ? "X"
+            : c is ' ' || (char.IsAscii(c) && char.IsPunctuation(c)) ? c.ToString()
+            : $"\\u{(int)c:X4}"));
 
     // A value shorter than any real identifier (a ULN's 10 digits) with fewer than two letters isn't an identifier or a
     // name: it's junk, such as an invalid UPN of 0, or an initial, such as a forename of F. A short number or a code

@@ -88,9 +88,16 @@ public sealed class DataFileAnonymiserTests : IDisposable
 
         AnonymisationException exception = Assert.Throws<AnonymisationException>(() => Anonymise(input, out _));
 
-        Assert.Equal("Row 1 would still have the real value of 'SURNAME', in 'NOTE'.", exception.Message);
+        Assert.Equal("Row 1 would still have the real value of 'SURNAME', in 'NOTE'. It's shaped `aaaaa`, and wasn't replaced in 'NOTE'.", exception.Message);
         Assert.DoesNotContain("ilby", exception.Message, StringComparison.OrdinalIgnoreCase);
     }
+
+    [Theory]
+    [InlineData("O'Neill-Smith", "A'Aaaaa-Aaaaa")]
+    [InlineData("José 2", "AaaX 9")]
+    [InlineData("Smith ", "Aaaaa\\u00A0")]
+    public void Describe_ShowsTheShapeWithoutTheLetters(string value, string shape) =>
+        Assert.Equal(shape, DataFileAnonymiser.Describe(value));
 
     [Fact]
     public void Anonymise_NeverReplacesANameWithAnotherOfTheRowsRealNames()
@@ -131,7 +138,7 @@ public sealed class DataFileAnonymiserTests : IDisposable
 
         AnonymisationException exception = Assert.Throws<AnonymisationException>(() => Anonymise(input, out _));
 
-        Assert.Equal("Row 1 would still have the real value of 'UPN', in 'NOTE'.", exception.Message);
+        Assert.Equal("Row 1 would still have the real value of 'UPN', in 'NOTE'. It's shaped `9999999999`, and wasn't replaced in 'NOTE'.", exception.Message);
     }
 
     [Fact]
