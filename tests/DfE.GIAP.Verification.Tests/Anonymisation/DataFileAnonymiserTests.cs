@@ -7,7 +7,7 @@ public sealed class DataFileAnonymiserTests : IDisposable
 {
     private static readonly FolderClassification _classification = new(
         "PupilMatchingRef",
-        "GENDER",
+        ["GENDER", "SEX"],
         new Dictionary<string, ColumnTransform>(StringComparer.OrdinalIgnoreCase)
         {
             ["PupilMatchingRef"] = ColumnTransform.Pmr,
@@ -16,6 +16,7 @@ public sealed class DataFileAnonymiserTests : IDisposable
             ["FORENAMES"] = ColumnTransform.Forename,
             ["DOB"] = ColumnTransform.Dob,
             ["GENDER"] = ColumnTransform.Keep,
+            ["SEX"] = ColumnTransform.Keep,
             ["LA"] = ColumnTransform.Keep,
             ["NOTE"] = ColumnTransform.Keep
         });
@@ -45,6 +46,21 @@ public sealed class DataFileAnonymiserTests : IDisposable
         Assert.DoesNotContain("M891313215015", output, StringComparison.Ordinal);
         Assert.DoesNotContain("Gilby", output, StringComparison.Ordinal);
         Assert.DoesNotContain("Skylar", output, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("GENDER")]
+    // A later year's files name the column differently
+    [InlineData("SEX")]
+    public void Anonymise_ChoosesForenamesFromWhicheverSexColumnTheFileHas(string sexColumn)
+    {
+        string rows = string.Concat(Enumerable.Range(0, 20).Select(i => $"M8913132150{i:00}\tForename{i}\tF\n"));
+        byte[] input = Encoding.UTF8.GetBytes($"PupilMatchingRef\tFORENAMES\t{sexColumn}\n{rows}");
+
+        string[] forenames = [.. Anonymise(input, out _).Split('\n').Skip(1).Where(l => l.Length > 0).Select(l => l.Split('\t')[1])];
+
+        Assert.Equal(20, forenames.Length);
+        Assert.All(forenames, f => Assert.Contains(f, ValueAnonymiserTests.Names.FemaleForenames));
     }
 
     [Fact]
