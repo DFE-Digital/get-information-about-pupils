@@ -247,7 +247,7 @@ e.g. `["GENDER", "SEX"]`, as a dataset's files name it differently from year to 
 | `uln` | Permuted into another valid ULN. |
 | `candidate-number` | Permuted into another number of the same length. |
 | `guid` | Permuted into another GUID, keeping its case and hyphens. |
-| `forename`, `middle-names`, `surname` | Each word is replaced with a name from `Anonymisation/Names` (the English names from the Bogus library), keeping the case and the spaces and hyphens between them. Never the real name. |
+| `forename`, `middle-names`, `surname` | Each word is replaced with a name from `Anonymisation/Names` (the English names from the Bogus library), keeping the case and the spaces and hyphens between them. Never the real name, nor another of the row's real names or identifiers, e.g. a surname is never the pupil's real forename. |
 | `dob` | Moved to another day in the same month and year, in the same format. |
 | `postcode` | Cut to its outward code, e.g. `SW1A 1AA` to `SW1A`; anything that isn't a postcode is blanked. |
 | `address`, `blank` | Blanked. |
@@ -260,7 +260,10 @@ month-first: a date it could read stays one it can read.
 
 Only the bytes of the values that are replaced change. The BOM, quoting, line endings, every other column, and
 everything else in the zip, such as metadata documents, are copied exactly. As a last check, a row that would still
-have a real identifier or name in any of its columns stops the run.
+have a real identifier or name in any of its columns stops the run; the error names the columns, not the value.
+Candidate numbers aren't part of that check, and neither is a value shorter than a ULN with fewer than two letters,
+such as an invalid UPN of `0` or a forename that's only an initial: a fake value or a code, such as a score or a sex of
+`F`, often matches one of them by chance.
 
 ### Fake identifiers
 

@@ -63,14 +63,21 @@ public sealed partial class ValueAnonymiser : IDisposable
     /// <summary>
     /// Whether the transform replaces an identifier or a name, which must never be in the anonymised row.
     /// </summary>
+    /// <remarks>
+    /// Candidate numbers are permuted but aren't counted: many are only a few digits, so a fake one is often the same
+    /// as a real one in its row, e.g. its own (a permutation of 100 values has a value that maps to itself about as
+    /// often as not) or a score. Such a match is chance, and says nothing about the pupil.
+    /// </remarks>
     public static bool IsIdentifying(ColumnTransform transform) =>
-        transform is ColumnTransform.Pmr or ColumnTransform.Upn or ColumnTransform.Uln or ColumnTransform.CandidateNumber
+        transform is ColumnTransform.Pmr or ColumnTransform.Upn or ColumnTransform.Uln
             or ColumnTransform.Guid or ColumnTransform.Forename or ColumnTransform.Surname or ColumnTransform.MiddleNames;
 
     /// <param name="value">The value, trimmed; not empty.</param>
     /// <param name="subject">The real identifier of the row's pupil or learner, if it has one.</param>
+    /// <param name="isRealValue">Whether a value is one of the row's real identifiers or names; a name is never
+    /// replaced with one, e.g. a surname with the pupil's real forename.</param>
     /// <exception cref="AnonymisationException">A PMR isn't in any of the formats in the classification.</exception>
-    public string Anonymise(ColumnTransform transform, string value, string? subject, Sex sex) =>
+    public string Anonymise(ColumnTransform transform, string value, string? subject, Sex sex, Func<string, bool>? isRealValue = null) =>
         transform switch
         {
             ColumnTransform.Keep => value,
@@ -84,8 +91,8 @@ public sealed partial class ValueAnonymiser : IDisposable
                 Sex.Male => _names.MaleForenames,
                 Sex.Female => _names.FemaleForenames,
                 _ => _names.AllForenames
-            }),
-            ColumnTransform.Surname => AnonymiseNames(transform, value, subject, _names.Surnames),
+            }, isRealValue),
+            ColumnTransform.Surname => AnonymiseNames(transform, value, subject, _names.Surnames, isRealValue),
             ColumnTransform.Dob => AnonymiseDob(value, subject),
             ColumnTransform.Postcode => AnonymisePostcode(value),
             ColumnTransform.Address or ColumnTransform.Blank => string.Empty,
@@ -233,7 +240,7 @@ public sealed partial class ValueAnonymiser : IDisposable
     }
 
     // Each word is replaced with a name, keeping the spaces and hyphens between them and the case
-    private string AnonymiseNames(ColumnTransform transform, string value, string? subject, IReadOnlyList<string> names)
+    private string AnonymiseNames(ColumnTransform transform, string value, string? subject, IReadOnlyList<string> names, Func<string, bool>? isRealValue)
     {
         StringBuilder result = new(value.Length);
         int word = 0;
@@ -248,9 +255,14 @@ public sealed partial class ValueAnonymiser : IDisposable
 
             int index = (int)(Hash($"{transform}|{subject}|{word++}|{match.Value}") % (ulong)names.Count);
             string name = names[index];
-            if (string.Equals(name, match.Value, StringComparison.OrdinalIgnoreCase))
+            // Never the real name, nor another of the row's real values, so the next name is taken; deterministic, so
+            // the same pupil still gets the same fake name in every file
+            for (int step = 1;
+                step < names.Count
+                    && (string.Equals(name, match.Value, StringComparison.OrdinalIgnoreCase) || isRealValue?.Invoke(name) == true);
+                step++)
             {
-                name = names[(index + 1) % names.Count];
+                name = names[(index + step) % names.Count];
             }
 
             result.Append(
