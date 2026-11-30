@@ -119,7 +119,9 @@ public sealed class AnonymiseCommandTests : IClassFixture<AzuriteFixture>, IAsyn
         int exitCode = await AnonymiseCommand.RunAsync(Options(overwrite: false), Configuration(), new StringWriter(), log);
 
         Assert.Equal(CompareCommand.CleanExitCode, exitCode);
-        Assert.Contains("already there", log.ToString(), StringComparison.Ordinal);
+        // Found before it's anonymised again
+        Assert.Contains($"{TargetPath} is already there, so it was skipped", log.ToString(), StringComparison.Ordinal);
+        Assert.DoesNotContain("Anonymising", log.ToString(), StringComparison.Ordinal);
         Assert.Equal(DataFileContent(first), DataFileContent((await destination.GetBlobClient($"files/{TargetPath}").DownloadContentAsync()).Value.Content));
     }
 

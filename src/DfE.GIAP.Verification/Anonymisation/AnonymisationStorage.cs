@@ -21,7 +21,8 @@ public sealed partial class AnonymisationStorage(IConfiguration configuration, s
     public const string KeyConfigurationKey = "Verification:AnonymisationKey";
 
     /// <summary>
-    /// A SAS URL for the test environment's <c>verification</c> container, with create and write permissions only.
+    /// A SAS URL for the test environment's <c>verification</c> container, with create, write and list permissions
+    /// only; list shows only blob names, to skip zips that are already there.
     /// </summary>
     public const string DestinationConfigurationKey = "Verification:AnonymisedFilesStorage";
 

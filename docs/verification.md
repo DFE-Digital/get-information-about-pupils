@@ -156,7 +156,7 @@ needs the Key Vault Secrets User role, activated through PIM. They're only held 
 | Secret | |
 | --- | --- |
 | `Verification--LegacyProcessingStorage` | The read and list SAS for `giapdataprocessing` that `compare` already uses. |
-| `Verification--AnonymisedFilesStorage` | A SAS URL for the test environment's `verification` container (`s189t01giaptsingestsa`), with create and write permissions only. Added by hand. |
+| `Verification--AnonymisedFilesStorage` | A SAS URL for the test environment's `verification` container (`s189t01giaptsingestsa`), with create, write and list permissions only (list shows only blob names, to skip zips that are already there). Added by hand. |
 | `Verification--AnonymisationKey` | 32 random bytes, base64-encoded, e.g. from `openssl rand -base64 32`. Added by hand, and only ever in production. |
 
 The tool refuses to write anywhere but a `verification` container in another storage account that isn't production's.
@@ -196,9 +196,10 @@ the files with `--overwrite` if it ever changes.
 4. Classify every column in `src/DfE.GIAP.Verification/anonymisation.json` (see below), and choose the reserved ranges
    for PMRs from the shapes.
 
-5. Anonymise them. A zip that's already in the `verification` container is left as it is, unless `--overwrite` is given;
-   that's only found out once the zip has been anonymised, so to resume an interrupted run quickly, take the finished zips
-   out of the manifest. The manifest is written to `files/manifest.json` for the verification workflow.
+5. Anonymise them. A zip that's already in the `verification` container is skipped, unless `--overwrite` is given, so
+   an interrupted run can be resumed by running it again. (If the SAS can't list the container, that's only found out
+   once the zip has been anonymised, and it's left as it is.) The manifest is written to `files/manifest.json` for the
+   verification workflow.
 
    ```sh
    dotnet run --project src/DfE.GIAP.Verification -- anonymise --manifest <manifest> --key-vault s189p01-giap-pd-app-kv
