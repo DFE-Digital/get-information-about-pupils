@@ -37,6 +37,7 @@ public sealed class DataFileAnonymiser(ValueAnonymiser values)
         }
 
         ColumnTransform[] transforms = [.. header.Select(c => classification.GetTransform(c)!.Value)];
+        bool[] codeColumns = [.. header.Select(classification.IsCodeColumn)];
         int subjectColumn = classification.Subject is null ? -1 : Array.FindIndex(header, c => string.Equals(c, classification.Subject, StringComparison.OrdinalIgnoreCase));
         int sexColumn = classification.SexColumns
             .Select(name => Array.FindIndex(header, c => string.Equals(c, name, StringComparison.OrdinalIgnoreCase)))
@@ -91,15 +92,16 @@ public sealed class DataFileAnonymiser(ValueAnonymiser values)
                 replacements[i] = Encoding.UTF8.GetBytes(quoted ? $"\"{anonymised.Replace("\"", "\"\"")}\"" : Rewrap(raw, value, anonymised));
             }
 
-            CheckNothingLeaks(record, replacements, originals, header, rows);
+            CheckNothingLeaks(record, replacements, originals, header, codeColumns, rows);
             Write(output, record, replacements);
         }
 
         return rows;
     }
 
-    // Stops the file if an identifier or name that was replaced is still in the row, in any column
-    private static void CheckNothingLeaks(Record record, byte[]?[] replacements, Dictionary<string, int> originals, string[] header, int row)
+    // Stops the file if an identifier or name that was replaced is still in the row, in any column but a code column
+    private static void CheckNothingLeaks(
+        Record record, byte[]?[] replacements, Dictionary<string, int> originals, string[] header, bool[] codeColumns, int row)
     {
         if (originals.Count == 0)
         {
@@ -108,6 +110,11 @@ public sealed class DataFileAnonymiser(ValueAnonymiser values)
 
         for (int i = 0; i < record.Fields.Count; i++)
         {
+            if (codeColumns[i])
+            {
+                continue;
+            }
+
             string value = replacements[i] is { } replacement ? Unquote(Encoding.UTF8.GetString(replacement), out _).Trim() : Decode(record, i, out _).Trim();
             if (value.Length > 0 && originals.TryGetValue(value, out int source))
             {

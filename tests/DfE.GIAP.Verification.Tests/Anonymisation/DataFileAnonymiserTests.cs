@@ -121,6 +121,38 @@ public sealed class DataFileAnonymiserTests : IDisposable
     }
 
     [Theory]
+    // A pupil called Autumn in the autumn census
+    [InlineData("CensusTerm", true)]
+    // The same in a kept column that isn't a code column still stops the run
+    [InlineData("NOTE", false)]
+    public void Anonymise_ARealNameInACodeColumn_IsntChecked(string column, bool allowed)
+    {
+        FolderClassification classification = new(
+            "PupilMatchingRef",
+            [],
+            new Dictionary<string, ColumnTransform>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["PupilMatchingRef"] = ColumnTransform.Pmr,
+                ["Forename"] = ColumnTransform.Forename,
+                ["CensusTerm"] = ColumnTransform.Keep,
+                ["NOTE"] = ColumnTransform.Keep
+            },
+            ["CensusTerm"]);
+        byte[] input = Encoding.UTF8.GetBytes($"PupilMatchingRef\tForename\t{column}\nM891313215015\tAutumn\tAutumn\n");
+
+        void Anonymise() => new DataFileAnonymiser(_values).Anonymise(new MemoryStream(input), new MemoryStream(), classification);
+
+        if (allowed)
+        {
+            Anonymise();
+        }
+        else
+        {
+            Assert.Throws<AnonymisationException>(Anonymise);
+        }
+    }
+
+    [Theory]
     // An invalid UPN that's only a short number, and a name that's only a number, aren't identifying; a value
     // elsewhere in the row can match them by chance
     [InlineData("PupilMatchingRef\tUPN\tLA\nM891313215015\t937\t937\n")]
