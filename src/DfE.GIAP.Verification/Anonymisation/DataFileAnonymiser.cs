@@ -46,7 +46,9 @@ public sealed class DataFileAnonymiser(ValueAnonymiser values)
 
         int rows = 0;
         byte[]?[] replacements = new byte[]?[header.Length];
-        HashSet<string> originals = new(StringComparer.OrdinalIgnoreCase);
+        // Each real identifier or name in the row, and the column it's in
+        Dictionary<string, int> originals = new(StringComparer.OrdinalIgnoreCase);
+        Func<string, bool> isRealValue = originals.ContainsKey;
 
         while (reader.TryRead(record))
         {
@@ -63,6 +65,15 @@ public sealed class DataFileAnonymiser(ValueAnonymiser values)
             Array.Clear(replacements);
             originals.Clear();
 
+            // The row's real identifiers and names first, so no name is replaced with one of them
+            for (int i = 0; i < record.Fields.Count; i++)
+            {
+                if (ValueAnonymiser.IsIdentifying(transforms[i]) && ValueOrNull(Decode(record, i, out _)) is { } value && CouldIdentify(value))
+                {
+                    originals.TryAdd(value, i);
+                }
+            }
+
             for (int i = 0; i < record.Fields.Count; i++)
             {
                 if (transforms[i] == ColumnTransform.Keep)
@@ -76,12 +87,7 @@ public sealed class DataFileAnonymiser(ValueAnonymiser values)
                     continue;
                 }
 
-                if (ValueAnonymiser.IsIdentifying(transforms[i]))
-                {
-                    originals.Add(value);
-                }
-
-                string anonymised = values.Anonymise(transforms[i], value, subject, sex);
+                string anonymised = values.Anonymise(transforms[i], value, subject, sex, isRealValue);
                 replacements[i] = Encoding.UTF8.GetBytes(quoted ? $"\"{anonymised.Replace("\"", "\"\"")}\"" : Rewrap(raw, value, anonymised));
             }
 
@@ -93,7 +99,7 @@ public sealed class DataFileAnonymiser(ValueAnonymiser values)
     }
 
     // Stops the file if an identifier or name that was replaced is still in the row, in any column
-    private static void CheckNothingLeaks(Record record, byte[]?[] replacements, HashSet<string> originals, string[] header, int row)
+    private static void CheckNothingLeaks(Record record, byte[]?[] replacements, Dictionary<string, int> originals, string[] header, int row)
     {
         if (originals.Count == 0)
         {
@@ -103,12 +109,33 @@ public sealed class DataFileAnonymiser(ValueAnonymiser values)
         for (int i = 0; i < record.Fields.Count; i++)
         {
             string value = replacements[i] is { } replacement ? Unquote(Encoding.UTF8.GetString(replacement), out _).Trim() : Decode(record, i, out _).Trim();
-            if (value.Length > 0 && originals.Contains(value))
+            if (value.Length > 0 && originals.TryGetValue(value, out int source))
             {
-                throw new AnonymisationException($"Row {row} would still have a replaced value, in '{header[i]}'.");
+                // Names the columns, never the value
+                throw new AnonymisationException(
+                    $"Row {row} would still have the real value of '{header[source]}', in '{header[i]}'. " +
+                    $"It's shaped `{Describe(value)}`, and {(replacements[i] is null ? "wasn't" : "was")} replaced in '{header[i]}'.");
             }
         }
     }
+
+    // A value's shape, to diagnose a failed check without the value: 9, A and a for ASCII digits and letters, X for any
+    // other letter, ASCII punctuation and spaces as they are, and anything else (e.g. a non-breaking space) as \uXXXX
+    internal static string Describe(string value) =>
+        string.Concat(value.Select(c =>
+            char.IsAsciiDigit(c) ? "9"
+            : char.IsAsciiLetterUpper(c) ? "A"
+            : char.IsAsciiLetterLower(c) ? "a"
+            : char.IsLetter(c) ? "X"
+            : c is ' ' || (char.IsAscii(c) && char.IsPunctuation(c)) ? c.ToString()
+            : $"\\u{(int)c:X4}"));
+
+    // A value with fewer letters and digits than any real identifier (a ULN's 10 digits), and fewer than two letters,
+    // isn't an identifier or a name: it's junk, such as an invalid UPN of 0 or a surname of ----------, or an initial,
+    // such as a forename of F. A short number or a code elsewhere in the row, such as a GENDER of F, matches it by
+    // chance, and a name of only separators is left as it is
+    private static bool CouldIdentify(string value) =>
+        value.Count(char.IsLetterOrDigit) >= 10 || value.Count(char.IsLetter) >= 2;
 
     private static void Write(Stream output, Record record, byte[]?[] replacements)
     {
