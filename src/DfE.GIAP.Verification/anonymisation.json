@@ -14,7 +14,10 @@
     "folders": {
         "census": {
             "subject": "PupilMatchingRef",
-            "sex": "Gender",
+            "sex": [
+                "Gender",
+                "Sex"
+            ],
             "transform": {
                 "PupilMatchingRef": "pmr",
                 "UPN": "upn",
@@ -58,15 +61,29 @@
                 "EYPPBF",
                 "Funding_Basis_ECO",
                 "Funding_Basis_HSD",
-                "Funding_Basis_LAA"
+                "Funding_Basis_LAA",
+                "Sex",
+                "ExpandedHours",
+                "TLevelNonqualHrs",
+                "TLevelQualHrs"
             ],
             "codes": [
-                "CensusTerm"
+                "CensusTerm",
+                "Language",
+                "Ethnicity",
+                "PrimarySENtype",
+                "SecondarySENtype",
+                "Phase",
+                "EnrolStatus",
+                "SENprovision"
             ]
         },
         "eyfsp": {
             "subject": "FSP_PUPILMATCHINGREF",
-            "sex": "FSP_GENDER",
+            "sex": [
+                "FSP_GENDER",
+                "FSP_SEX"
+            ],
             "transform": {
                 "FSP_PUPILMATCHINGREF": "pmr",
                 "FSP_UPN": "upn",
@@ -107,7 +124,25 @@
                 "FSP_EXP_G17",
                 "FSP_AGE",
                 "FSP_GLD",
-                "FSP_VERSION"
+                "FSP_VERSION",
+                "FSP_SEX",
+                "FSP_COM_E01",
+                "FSP_COM_E02",
+                "FSP_PSE_E03",
+                "FSP_PSE_E04",
+                "FSP_PSE_E05",
+                "FSP_PHY_E06",
+                "FSP_PHY_E07",
+                "FSP_LIT_E08",
+                "FSP_LIT_E09",
+                "FSP_LIT_E10",
+                "FSP_MAT_E11",
+                "FSP_MAT_E12",
+                "FSP_UTW_E13",
+                "FSP_UTW_E14",
+                "FSP_UTW_E15",
+                "FSP_EXP_E16",
+                "FSP_EXP_E17"
             ]
         },
         "ks1": {
@@ -170,7 +205,10 @@
         },
         "ks2": {
             "subject": "PupilMatchingRef",
-            "sex": "GENDER",
+            "sex": [
+                "GENDER",
+                "SEX"
+            ],
             "transform": {
                 "PupilMatchingRef": "pmr",
                 "CANDNO": "candidate-number",
@@ -320,12 +358,50 @@
                 "FSM6",
                 "FSM6_P",
                 "NEWMOBILE",
-                "VERSION"
+                "VERSION",
+                "SEX",
+                "GPSEXP_noSpeccon",
+                "GPSHIGH_noSpeccon",
+                "GPSSCORE_noSpeccon",
+                "INMATPROG_noSpeccon",
+                "INREADPROG_noSpeccon",
+                "KS2MATPRED_EM",
+                "KS2MATPRED_EM_noSpeccon",
+                "KS2MATSCORE_noSpeccon",
+                "KS2READPRED_EM",
+                "KS2READPRED_EM_noSpeccon",
+                "KS2READSCORE_noSpeccon",
+                "KS2WRITPRED_EM",
+                "MATEXP_noSpeccon",
+                "MATHIGH_noSpeccon",
+                "MATPROGSCORE_EM",
+                "MATPROGSCORE_EM_ADJUSTED",
+                "MATPROGSCORE_EM_ADJUSTED_noSpeccon",
+                "MATPROGSCORE_EM_noSpeccon",
+                "MATSCORE_noSpeccon",
+                "READEXP_noSpeccon",
+                "READHIGH_noSpeccon",
+                "READPROGSCORE_EM",
+                "READPROGSCORE_EM_ADJUSTED",
+                "READPROGSCORE_EM_ADJUSTED_noSpeccon",
+                "READPROGSCORE_EM_noSpeccon",
+                "READSCORE_noSpeccon",
+                "RWMEXP_noSpeccon",
+                "RWMHIGH_noSpeccon",
+                "WRITPROGSCORE_EM",
+                "WRITPROGSCORE_EM_ADJUSTED",
+                "RECORD_ID"
+            ],
+            "codes": [
+                "SENTYPE"
             ]
         },
         "ks4": {
             "subject": "KS4_PUPILMATCHINGREF",
-            "sex": "KS4_GENDER",
+            "sex": [
+                "KS4_GENDER",
+                "KS4_SEX"
+            ],
             "transform": {
                 "KS4_PUPILMATCHINGREF": "pmr",
                 "KS4_UPN": "upn",
@@ -632,12 +708,102 @@
                 "KS4_P8OPEN",
                 "KS4_OPENGSCR",
                 "KS4_OPENNGSCR",
-                "KS4_VERSION"
+                "KS4_VERSION",
+                "KS4_SEX",
+                "KS4_APARA_91",
+                "KS4_APBEN_91",
+                "KS4_APBHEB_91",
+                "KS4_APBUS_91",
+                "KS4_APCHI_91",
+                "KS4_APCOMBSCI_91",
+                "KS4_APGUJ_91",
+                "KS4_APITA_91",
+                "KS4_APJAP_91",
+                "KS4_APMFT_91",
+                "KS4_APMGRK_91",
+                "KS4_APMHEB_91",
+                "KS4_APPAN_91",
+                "KS4_APPER_91",
+                "KS4_APPOL_91",
+                "KS4_APPOR_91",
+                "KS4_APRUS_91",
+                "KS4_APSTAT_91",
+                "KS4_APTUR_91",
+                "KS4_APURD_91",
+                "KS4_EBACCSUBJENT_0",
+                "KS4_EBACCSUBJENT_1",
+                "KS4_EBACCSUBJENT_2",
+                "KS4_EBACCSUBJENT_3",
+                "KS4_EBACCSUBJENT_4",
+                "KS4_ENTBASICS",
+                "KS4_ENTERED_ART",
+                "KS4_ENTERED_GEOGRAPHY",
+                "KS4_ENTERED_HISTORY",
+                "KS4_ENTERED_HIST_GEOG",
+                "KS4_FIVE91",
+                "KS4_FIVE94",
+                "KS4_GCSE_1",
+                "KS4_GCSE_2",
+                "KS4_GCSE_3",
+                "KS4_GCSE_4",
+                "KS4_GCSE_5",
+                "KS4_GCSE_6",
+                "KS4_GCSE_7",
+                "KS4_GCSE_8",
+                "KS4_GCSE_9",
+                "KS4_GCSE_91",
+                "KS4_GCSE_94",
+                "KS4_GCSE_95",
+                "KS4_HGMATH_91",
+                "KS4_KS2EMSS",
+                "KS4_KS2EMSS_GRP",
+                "KS4_KS2MATSCORE",
+                "KS4_KS2MATSCORETA",
+                "KS4_KS2READSCORE",
+                "KS4_KS2READSCORETA",
+                "KS4_PASS_1_91",
+                "KS4_PASS_91",
+                "KS4_SENE",
+                "KS4_SENK"
+            ],
+            "codes": [
+                "KS4_FLANG"
+            ]
+        },
+        "mtc": {
+            "subject": "PupilMatchingRef",
+            "sex": [
+                "Sex",
+                "Gender"
+            ],
+            "transform": {
+                "PupilMatchingRef": "pmr",
+                "UPN": "upn",
+                "Surname": "surname",
+                "Forename": "forename",
+                "DOB": "dob"
+            },
+            "keep": [
+                "ACADYR",
+                "LA",
+                "Estab",
+                "LAEstab",
+                "URN",
+                "LA_9Code",
+                "ToE_Code",
+                "Sex",
+                "Gender",
+                "FormMark",
+                "PupilStatus",
+                "ReasonNotTakingCheck"
             ]
         },
         "phonics": {
             "subject": "Phonics_PUPILMATCHINGREF",
-            "sex": "Phonics_GENDER",
+            "sex": [
+                "Phonics_GENDER",
+                "Phonics_SEX"
+            ],
             "transform": {
                 "Phonics_PUPILMATCHINGREF": "pmr",
                 "Phonics_id": "candidate-number",
@@ -656,12 +822,95 @@
                 "Phonics_TOE_CODE",
                 "Phonics_PHONICS_MARK",
                 "Phonics_PHONICS_OUTCOME",
-                "Phonics_VERSION"
+                "Phonics_VERSION",
+                "Phonics_SEX",
+                "Phonics_PIN"
+            ]
+        },
+        "pupil-premium": {
+            "subject": "PupilMatchingRef",
+            "sex": [
+                "Sex",
+                "Gender"
+            ],
+            "transform": {
+                "PupilMatchingRef": "pmr",
+                "PupilTableID": "guid",
+                "UPN": "upn",
+                "Surname": "surname",
+                "Forename": "forename",
+                "Middlenames": "middle-names",
+                "DOB": "dob"
+            },
+            "keep": [
+                "LA",
+                "Estab",
+                "LAEstab",
+                "URN",
+                "Sex",
+                "Gender",
+                "NCYear",
+                "AlternativeProvision",
+                "Source",
+                "Age",
+                "DeprivationPupilPremium",
+                "MODSERVICE",
+                "CENSUSSERVICEEVER6",
+                "Adopted",
+                "LookedAfterPremium",
+                "PupilPremiumFTE",
+                "PupilPremiumCashAmount",
+                "PupilPremiumFYStartDate",
+                "PupilPremiumFYEndDate",
+                "LastFSM"
+            ],
+            "codes": [
+                "LastFSM"
+            ]
+        },
+        "fe_pp": {
+            "subject": "ULN",
+            "sex": "Sex",
+            "transform": {
+                "ULN": "uln",
+                "Surname": "surname",
+                "Forename": "forename",
+                "DOB": "dob",
+                "": "blank"
+            },
+            "keep": [
+                "ACAD_YEAR",
+                "Sex",
+                "NCYear",
+                "Pupil_Premium_FTE"
+            ]
+        },
+        "fe_sen": {
+            "subject": "ULN",
+            "sex": "Sex",
+            "transform": {
+                "ULN": "uln",
+                "Surname": "surname",
+                "Forename": "forename",
+                "DOB": "dob",
+                "": "blank"
+            },
+            "keep": [
+                "ACAD_YEAR",
+                "Sex",
+                "NCYear",
+                "SEN_PROVISION"
+            ],
+            "codes": [
+                "SEN_PROVISION"
             ]
         },
         "cla-ks2": {
             "subject": "PUPILMATCHINGREFANONYMOUS_spr19",
-            "sex": "Gender",
+            "sex": [
+                "Gender",
+                "CLA_SEX"
+            ],
             "transform": {
                 "PUPILMATCHINGREFANONYMOUS_spr19": "pmr",
                 "PupilTableID": "guid",
@@ -669,7 +918,9 @@
                 "Surname": "surname",
                 "Forename": "forename",
                 "Middlenames": "middle-names",
-                "DOB": "dob"
+                "DOB": "dob",
+                "CLA_UPN": "upn",
+                "CLA_DOB": "dob"
             },
             "keep": [
                 "URN",
@@ -690,7 +941,51 @@
                 "PupilPremiumCashAmount",
                 "PupilPremiumFYStartDate",
                 "PupilPremiumFYEndDate",
-                "LastFSM"
+                "LastFSM",
+                "CLA_LA",
+                "CLA_CHILD_LA_CODE",
+                "CLA_SEX",
+                "CLA_AGE_AUG",
+                "CLA_ETHNIC",
+                "CLA_12_MONTHS",
+                "KS2_ELIGGPSLA",
+                "KS2_ELIGMATLA",
+                "KS2_ELIGREADLA",
+                "KS2_ELIGREADWRITTAMATLA",
+                "KS2_ELIGSCITA",
+                "KS2_ELIGWRITTALA",
+                "KS2_GPSEXP",
+                "KS2_INMATPROG",
+                "KS2_INREADPROG",
+                "KS2_INWRITPROG",
+                "KS2_MATEXP",
+                "KS2_MATPROGSCORE",
+                "KS2_READEXP",
+                "KS2_READPROGSCORE",
+                "KS2_RWMEXP",
+                "KS2_SCITAEXP",
+                "KS2_WRITPROGSCORE",
+                "KS2_WRITTAEXP"
+            ]
+        },
+        "cla-ks4": {
+            "sex": "CLA_SEX",
+            "transform": {
+                "CLA_UPN": "upn",
+                "CLA_DOB": "dob"
+            },
+            "keep": [
+                "CLA_LA",
+                "CLA_CHILD_LA_CODE",
+                "CLA_SEX",
+                "CLA_AGE_AUG",
+                "CLA_ETHNIC",
+                "CLA_12_MONTHS",
+                "KS4_INP8CALC",
+                "KS4_L2BASICS_94",
+                "KS4_L2BASICS_95",
+                "KS4_P8SCORE_UNROUNDED",
+                "KS4_att8"
             ]
         }
     }
