@@ -1,4 +1,6 @@
+using System.Net;
 using System.Text;
+using Azure;
 using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Models;
 using Azure.Storage.Blobs.Specialized;
@@ -58,9 +60,16 @@ public static class AnonymiseCommand
         (BlobContainerClient destination, byte[] key) = await storage.GetDestinationAsync(cancellationToken);
         using ValueAnonymiser values = new(key, classification.PmrFormats, NameDictionary.LoadShipped());
         ZipAnonymiser anonymiser = new(new DataFileAnonymiser(values), classification);
+        HashSet<string> existing = options.Overwrite ? [] : await ListExistingAsync(destination, log, cancellationToken);
 
         foreach ((ManifestFile file, int index) in manifest.Files.Select((f, i) => (f, i + 1)))
         {
+            if (existing.Contains(file.Target))
+            {
+                await log.WriteLineAsync($"[{index}/{manifest.Files.Count}] {file.Target} is already there, so it was skipped; use --overwrite to replace it.");
+                continue;
+            }
+
             await log.WriteLineAsync($"[{index}/{manifest.Files.Count}] Anonymising {file.Source} to {file.Target}…");
 
             await using Stream zip = await source.GetBlobClient(file.Source).OpenReadAsync(cancellationToken: cancellationToken);
@@ -94,6 +103,35 @@ public static class AnonymiseCommand
 
         await log.WriteLineAsync($"The anonymised files and their manifest are in the {AnonymisationStorage.FilesFolder}/ folder of the {AnonymisationStorage.DestinationContainerName} container.");
         return CompareCommand.CleanExitCode;
+    }
+
+    // The targets already in files/, so they aren't anonymised only to be left as they are. Needs the SAS to have list
+    // permission, which only shows blob names; without it, every zip is anonymised and an existing one is left when
+    // it's committed, as before.
+    private static async Task<HashSet<string>> ListExistingAsync(
+        BlobContainerClient destination,
+        TextWriter log,
+        CancellationToken cancellationToken)
+    {
+        string prefix = $"{AnonymisationStorage.FilesFolder}/";
+        HashSet<string> existing = new(StringComparer.Ordinal);
+
+        try
+        {
+            await foreach (BlobItem blob in destination.GetBlobsAsync(prefix: prefix, cancellationToken: cancellationToken))
+            {
+                existing.Add(blob.Name[prefix.Length..]);
+            }
+        }
+        catch (RequestFailedException ex) when (ex.Status == (int)HttpStatusCode.Forbidden)
+        {
+            await log.WriteLineAsync(
+                $"The {AnonymisationStorage.DestinationConfigurationKey} SAS can't list the {AnonymisationStorage.DestinationContainerName} container, " +
+                "so zips that are already there will be anonymised before they're found; give it list permission to skip them.");
+            return [];
+        }
+
+        return existing;
     }
 
     /// <summary>
