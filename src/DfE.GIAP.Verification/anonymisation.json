@@ -863,6 +863,9 @@
                 "PupilPremiumFYStartDate",
                 "PupilPremiumFYEndDate",
                 "LastFSM"
+            ],
+            "codes": [
+                "LastFSM"
             ]
         },
         "fe_pp": {
