@@ -49,7 +49,10 @@ public sealed partial class AnonymisationStorage(IConfiguration configuration, s
 
         return source.Name == SourceContainerName
             ? source
-            : throw new InvalidOperationException($"The files can only be read from the {SourceContainerName} container, not {source.Name}.");
+            : throw new InvalidOperationException(
+                $"The files can only be read from the {SourceContainerName} container, not '{source.Name}'. "
+                + $"{LegacyProcessingStorage.ConfigurationKey} must be a SAS URL for the container, e.g. "
+                + $"https://<account>.blob.core.windows.net/{SourceContainerName}?<SAS>, not for the account.");
     }
 
     /// <summary>
