@@ -15,7 +15,8 @@ namespace DfE.GIAP.Core.PupilData;
 /// <remarks>
 /// Matches the old pipeline's reading. Files are always tab-separated UTF-8, whatever their extension. Column names
 /// are matched case-insensitively. Values are trimmed, and an empty value is null; anything else, including
-/// <c>NULL</c>, is kept as it is.
+/// <c>NULL</c>, is kept as it is. A column with no name, e.g. from a header that ends with a tab, is skipped, as are
+/// values past the last column.
 /// </remarks>
 public sealed class DataFileReader : IDisposable
 {
@@ -45,15 +46,19 @@ public sealed class DataFileReader : IDisposable
     private readonly StreamReader _streamReader;
     private readonly CsvParser _parser;
     private readonly string[] _header;
+    // The position in the file of each column in _header
+    private readonly int[] _fieldIndices;
     private readonly List<IngestRowRejection> _rejectedRows = [];
 
-    private DataFileReader(StreamReader streamReader, CsvParser parser, string[] header, IEnumerable<string> requiredColumns)
+    private DataFileReader(StreamReader streamReader, CsvParser parser, string[] fileHeader, IEnumerable<string> requiredColumns)
     {
         _streamReader = streamReader;
         _parser = parser;
-        _header = header;
+        // The old pipeline's Spark reader named these _c<n>, and they're empty in the files that have them
+        _fieldIndices = [.. Enumerable.Range(0, fileHeader.Length).Where(i => fileHeader[i].Length > 0)];
+        _header = [.. _fieldIndices.Select(i => fileHeader[i])];
         // As the old pipeline did, since Spark doesn't allow dots in column names
-        JsonNames = [.. header.Select(c => c.Replace('.', '_'))];
+        JsonNames = [.. _header.Select(c => c.Replace('.', '_'))];
 
         string[] duplicates = [.. JsonNames.GroupBy(c => c, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1).Select(g => g.Key)];
         if (duplicates.Length > 0)
@@ -71,7 +76,7 @@ public sealed class DataFileReader : IDisposable
     }
 
     /// <summary>
-    /// The column names, trimmed.
+    /// The column names, trimmed, without any columns that have no name.
     /// </summary>
     public IReadOnlyList<string> Header => _header;
 
@@ -149,7 +154,7 @@ public sealed class DataFileReader : IDisposable
             cancellationToken.ThrowIfCancellationRequested();
 
             RowsRead++;
-            string?[] values = [.. Enumerable.Range(0, _header.Length).Select(i => i < _parser.Count ? NullIfEmpty(_parser[i]) : null)];
+            string?[] values = [.. _fieldIndices.Select(i => i < _parser.Count ? NullIfEmpty(_parser[i]) : null)];
 
             yield return new DataFileRow(RowsRead, values);
         }

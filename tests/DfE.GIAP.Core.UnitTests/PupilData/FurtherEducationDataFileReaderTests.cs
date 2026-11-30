@@ -38,6 +38,24 @@ public class FurtherEducationDataFileReaderTests
     }
 
     [Fact]
+    public async Task ReadRowsAsync_SkipsColumnsWithNoName()
+    {
+        // Production's FE files' headers end with a tab; a column with no name in the middle is skipped too
+        (FurtherEducationFileRow[] rows, _) = await ReadAsync(
+            "ULN\tSurname\tForename\t\tSex\tDOB\tACAD_YEAR\t\n" +
+            "1234567890\tSmith\tAlex\tx\tM\t01/02/2005\t2025/26\t\n");
+
+        FurtherEducationFileRow row = Assert.Single(rows);
+        Assert.Equal("M", row.Sex);
+        Assert.True(JsonNode.DeepEquals(
+            JsonNode.Parse(
+                """
+                {"ULN": "1234567890", "Surname": "Smith", "Forename": "Alex", "Sex": "M", "DOB": "2005-02-01T00:00:00.000Z", "ACAD_YEAR": "2025/26"}
+                """),
+            JsonNode.Parse(row.Data)));
+    }
+
+    [Fact]
     public async Task OpenAsync_MissingColumn_Throws()
     {
         // The old pipeline's FE pupil premium columns had Sex misspelt as Sec
