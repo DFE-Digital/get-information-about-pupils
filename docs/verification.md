@@ -261,9 +261,10 @@ month-first: a date it could read stays one it can read.
 Only the bytes of the values that are replaced change. The BOM, quoting, line endings, every other column, and
 everything else in the zip, such as metadata documents, are copied exactly. As a last check, a row that would still
 have a real identifier or name in any of its columns stops the run; the error names the columns, not the value.
-Candidate numbers aren't part of that check, and neither is a value shorter than a ULN with fewer than two letters,
-such as an invalid UPN of `0` or a forename that's only an initial: a fake value or a code, such as a score or a sex of
-`F`, often matches one of them by chance.
+Candidate numbers aren't part of that check, and neither is a value with fewer letters and digits than a ULN and fewer
+than two letters, such as an invalid UPN of `0`, a forename that's only an initial, or a surname of `----------`: a
+fake value or a code, such as a score or a sex of `F`, often matches one of them by chance, and a name with no letters
+is left as it is.
 
 ### Fake identifiers
 

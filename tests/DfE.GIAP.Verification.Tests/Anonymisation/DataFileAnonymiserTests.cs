@@ -127,6 +127,8 @@ public sealed class DataFileAnonymiserTests : IDisposable
     [InlineData("PupilMatchingRef\tSURNAME\tLA\nM891313215015\t937\t937\n")]
     // A forename that's only an initial, and the pupil's sex
     [InlineData("PupilMatchingRef\tFORENAMES\tGENDER\nM891313215015\tF\tF\n")]
+    // A surname that's only hyphens, as in a census file, which the name replacer leaves as it is
+    [InlineData("PupilMatchingRef\tSURNAME\tLA\nM891313215015\t---------------------------------\t937\n")]
     public void Anonymise_AShortNumberInAnIdentifierOrNameColumn_IsntChecked(string input) =>
         Assert.Equal(1, Anonymise(Encoding.UTF8.GetBytes(input), out _).Split('\n').Length - 2);
 

@@ -130,10 +130,12 @@ public sealed class DataFileAnonymiser(ValueAnonymiser values)
             : c is ' ' || (char.IsAscii(c) && char.IsPunctuation(c)) ? c.ToString()
             : $"\\u{(int)c:X4}"));
 
-    // A value shorter than any real identifier (a ULN's 10 digits) with fewer than two letters isn't an identifier or a
-    // name: it's junk, such as an invalid UPN of 0, or an initial, such as a forename of F. A short number or a code
-    // elsewhere in the row, such as a GENDER of F, matches it by chance
-    private static bool CouldIdentify(string value) => value.Length >= 10 || value.Count(char.IsLetter) >= 2;
+    // A value with fewer letters and digits than any real identifier (a ULN's 10 digits), and fewer than two letters,
+    // isn't an identifier or a name: it's junk, such as an invalid UPN of 0 or a surname of ----------, or an initial,
+    // such as a forename of F. A short number or a code elsewhere in the row, such as a GENDER of F, matches it by
+    // chance, and a name of only separators is left as it is
+    private static bool CouldIdentify(string value) =>
+        value.Count(char.IsLetterOrDigit) >= 10 || value.Count(char.IsLetter) >= 2;
 
     private static void Write(Stream output, Record record, byte[]?[] replacements)
     {
