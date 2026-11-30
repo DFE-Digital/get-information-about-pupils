@@ -62,7 +62,7 @@ flowchart TD
     download -- fails --> infra[Mark the file Failed and leave the zip where it is]
     infra --> fail([Job fails in Hangfire])
 
-    download --> prefix{Zip name starts with the folder's prefix, e.g. NPD_KS2_?}
+    download --> prefix{"Zip name starts with the folder's prefix, e.g. NPD_KS2_, ignoring case?"}
     prefix -- No --> zipfail[Zip failed]
     prefix -- Yes --> valid{Valid zip with at least one data file?}
     valid -- No --> zipfail

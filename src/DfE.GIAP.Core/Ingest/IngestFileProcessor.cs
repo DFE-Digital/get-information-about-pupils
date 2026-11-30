@@ -101,7 +101,7 @@ public class IngestFileProcessor(
         Stream zipStream,
         CancellationToken cancellationToken)
     {
-        if (!zipName.StartsWith(folder.ZipNamePrefix, StringComparison.Ordinal))
+        if (!folder.AcceptsZipName(zipName))
         {
             return $"The name of a zip uploaded to {folder.Name} must start with {folder.ZipNamePrefix}.";
         }
