@@ -40,6 +40,25 @@ public class AnonymisationClassificationTests
         Assert.Null(classification.GetFolder(IngestFolder.Get("ks4")));
     }
 
+    [Fact]
+    public void Parse_TheSexColumnCanBeOneOrAList()
+    {
+        AnonymisationClassification classification = AnonymisationClassification.Parse(
+            """
+            {
+                "folders": {
+                    "ks2": { "sex": "GENDER", "keep": ["GENDER"] },
+                    "ks4": { "sex": ["KS4_GENDER", "KS4_SEX"], "keep": ["KS4_GENDER", "KS4_SEX"] },
+                    "mtc": { "keep": ["LA"] }
+                }
+            }
+            """);
+
+        Assert.Equal(["GENDER"], classification.GetFolder(IngestFolder.Get("ks2"))!.SexColumns);
+        Assert.Equal(["KS4_GENDER", "KS4_SEX"], classification.GetFolder(IngestFolder.Get("ks4"))!.SexColumns);
+        Assert.Empty(classification.GetFolder(IngestFolder.Get("mtc"))!.SexColumns);
+    }
+
     [Theory]
     // The reserved range is smaller than the real one
     [InlineData("""{ "identifiers": { "pmr": [{ "source": "[0-9A-F]{18}", "target": "[G-V][0-9A-F]{16}" }] } }""")]
@@ -52,6 +71,7 @@ public class AnonymisationClassificationTests
     [InlineData("""{ "folders": { "ks2": { "transform": { "DOB": "dob" }, "keep": ["dob"] } } }""")]
     [InlineData("""{ "folders": { "ks2": { "subject": "LA", "keep": ["LA"] } } }""")]
     [InlineData("""{ "folders": { "ks2": { "sex": "GENDER", "transform": { "GENDER": "blank" } } } }""")]
+    [InlineData("""{ "folders": { "ks2": { "sex": ["GENDER", "SEX"], "keep": ["GENDER"] } } }""")]
     [InlineData("""{ "folders": { "ks2": { "transform": { "DOB": "shuffle" } } } }""")]
     public void Parse_AnInvalidClassification_Throws(string json) =>
         Assert.ThrowsAny<Exception>(() => AnonymisationClassification.Parse(json));

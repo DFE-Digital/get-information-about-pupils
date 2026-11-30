@@ -38,7 +38,9 @@ public sealed class DataFileAnonymiser(ValueAnonymiser values)
 
         ColumnTransform[] transforms = [.. header.Select(c => classification.GetTransform(c)!.Value)];
         int subjectColumn = classification.Subject is null ? -1 : Array.FindIndex(header, c => string.Equals(c, classification.Subject, StringComparison.OrdinalIgnoreCase));
-        int sexColumn = classification.Sex is null ? -1 : Array.FindIndex(header, c => string.Equals(c, classification.Sex, StringComparison.OrdinalIgnoreCase));
+        int sexColumn = classification.SexColumns
+            .Select(name => Array.FindIndex(header, c => string.Equals(c, name, StringComparison.OrdinalIgnoreCase)))
+            .FirstOrDefault(i => i >= 0, -1);
 
         output.Write(record.Raw, 0, record.Length);
 

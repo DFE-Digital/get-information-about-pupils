@@ -13,10 +13,11 @@ public sealed record PmrFormat(IdentifierFormat Source, IdentifierFormat Target)
 /// What's done to each column of a folder's data files.
 /// </summary>
 /// <param name="Subject">The column that identifies the pupil or learner, so their names and DOB are replaced the same way in every file; if any.</param>
-/// <param name="Sex">The column with the pupil's sex, to choose their fake forenames; if any.</param>
+/// <param name="SexColumns">The columns that can have the pupil's sex, to choose their fake forenames; a file's first one
+/// is used. Files of the same dataset name it differently from year to year, e.g. <c>Gender</c> then <c>Sex</c>.</param>
 public sealed record FolderClassification(
     string? Subject,
-    string? Sex,
+    IReadOnlyList<string> SexColumns,
     IReadOnlyDictionary<string, ColumnTransform> Columns)
 {
     /// <returns><see langword="null"/> if the column isn't classified.</returns>
@@ -91,9 +92,12 @@ public sealed class AnonymisationClassification
                 throw new FormatException($"The subject column of {folderName}, '{folder.Subject}', must be a PMR or ULN column.");
             }
 
-            if (folder.Sex is not null && (!columns.TryGetValue(folder.Sex, out ColumnTransform sexTransform) || sexTransform != ColumnTransform.Keep))
+            foreach (string sexColumn in folder.Sex ?? [])
             {
-                throw new FormatException($"The sex column of {folderName}, '{folder.Sex}', must be kept.");
+                if (!columns.TryGetValue(sexColumn, out ColumnTransform sexTransform) || sexTransform != ColumnTransform.Keep)
+                {
+                    throw new FormatException($"The sex column of {folderName}, '{sexColumn}', must be kept.");
+                }
             }
 
             if (pmrFormats.Count == 0 && columns.ContainsValue(ColumnTransform.Pmr))
@@ -101,7 +105,7 @@ public sealed class AnonymisationClassification
                 throw new FormatException($"{folderName} has a PMR column, but there are no PMR formats.");
             }
 
-            folders[folderName] = new FolderClassification(folder.Subject, folder.Sex, columns);
+            folders[folderName] = new FolderClassification(folder.Subject, folder.Sex ?? [], columns);
         }
 
         return new AnonymisationClassification(pmrFormats, folders);
@@ -144,5 +148,21 @@ public sealed class AnonymisationClassification
 
     private sealed record PmrFormatJson(string? Source, string? Target);
 
-    private sealed record FolderJson(string? Subject, string? Sex, Dictionary<string, ColumnTransform>? Transform, List<string>? Keep);
+    private sealed record FolderJson(
+        string? Subject,
+        [property: JsonConverter(typeof(StringOrListConverter))] List<string>? Sex,
+        Dictionary<string, ColumnTransform>? Transform,
+        List<string>? Keep);
+
+    // "sex" can be one column or a list of them
+    private sealed class StringOrListConverter : JsonConverter<List<string>>
+    {
+        public override List<string>? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
+            reader.TokenType == JsonTokenType.String
+                ? [reader.GetString()!]
+                : JsonSerializer.Deserialize<List<string>>(ref reader, options);
+
+        public override void Write(Utf8JsonWriter writer, List<string> value, JsonSerializerOptions options) =>
+            JsonSerializer.Serialize(writer, value, options);
+    }
 }
