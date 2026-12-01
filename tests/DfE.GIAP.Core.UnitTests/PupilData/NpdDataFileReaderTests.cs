@@ -195,6 +195,22 @@ public class NpdDataFileReaderTests
     }
 
     [Fact]
+    public async Task ReadRowsAsync_ANulCharacter_RejectsRow_AndRecordsItAsASymbol()
+    {
+        // As in a production KS4 file's UPN; Postgres can't store NUL in text or JSON
+        (NpdFileRow[] rows, NpdDataFileReader reader) = await ReadAsync(
+            Census,
+            CensusHeader + "\n" + CensusRow("P1", surname: "Sm\0ith") + "\n" + CensusRow("P2") + "\n");
+
+        Assert.Equal(["P2"], rows.Select(r => r.PupilMatchingRef));
+        Assert.Equal(2, reader.RowsRead);
+        IngestRowRejection rejection = Assert.Single(reader.RejectedRows);
+        Assert.Equal(1, rejection.RowNumber);
+        Assert.Equal(["Surname has a NUL character, which can't be stored."], rejection.Reasons);
+        Assert.Equal("Sm␀ith", rejection.Row["Surname"]);
+    }
+
+    [Fact]
     public async Task ReadRowsAsync_Values_AreTrimmedAndKeptAsStrings()
     {
         (NpdFileRow[] rows, _) = await ReadAsync(

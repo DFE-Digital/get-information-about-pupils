@@ -46,9 +46,9 @@ public sealed class ChildrenLookedAfterDatasetProcessor(PreparedDownloadWriter w
 
         return new IngestDataFileResult(
             RecordsRead: reader.RowsRead,
-            RecordsWritten: reader.RowsRead - rowsWithoutLa,
+            RecordsWritten: reader.RowsRead - reader.RejectedRows.Count - rowsWithoutLa,
             RecordsRemoved: 0,
-            RejectedRows: []);
+            RejectedRows: reader.RejectedRows);
 
         async IAsyncEnumerable<PreparedDownloadRow> ReadRowsAsync([EnumeratorCancellation] CancellationToken cancellationToken)
         {

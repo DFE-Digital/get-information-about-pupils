@@ -121,6 +121,23 @@ public sealed class NpdIngestTests : IClassFixture<AzuriteFixture>, IAsyncLifeti
     }
 
     [Fact]
+    public async Task ProcessAsync_ARowWithANulCharacter_IsRejected_AndTheRestAreWritten()
+    {
+        await UploadAndProcessAsync(
+            ("NPD_Census_2425_KtS_Autumn.txt",
+                "PupilMatchingRef\tAcademicYear\tLA\tEstab\tURN\tUPN\tSurname\tForename\tMiddleNames\tSex\tDOB\n" +
+                "P1\t2024/2025\t201\t3614\t100000\tA12345\0789012\tSmith\tAlex\t\tM\t2015-02-01\n" +
+                "P2\t2024/2025\t201\t3614\t100000\tB123456789012\tJones\tSam\t\tF\t2015-02-01\n"));
+
+        await using GiapDbContext dbContext = _postgres.CreateDbContext();
+        IngestRun run = await dbContext.IngestRuns.SingleAsync();
+        Assert.Equal((IngestRunStatus.Succeeded, 2, 1, 1), (run.Status, run.RecordsRead, run.RecordsWritten, run.RecordsRejected));
+        IngestRejectedRow rejected = await dbContext.IngestRejectedRows.SingleAsync();
+        Assert.Equal(["UPN has a NUL character, which can't be stored."], rejected.Reasons);
+        Assert.Equal("P2", (await dbContext.NpdPupilRecords.SingleAsync()).PupilMatchingRef);
+    }
+
+    [Fact]
     public async Task ProcessAsync_EveryRowRejected_FailsDataFile()
     {
         await UploadAndProcessAsync(

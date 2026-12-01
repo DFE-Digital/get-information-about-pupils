@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using DfE.GIAP.Verification.Comparison;
 
 namespace DfE.GIAP.Verification.Tests.Comparison;
@@ -45,6 +46,21 @@ public class AcceptedDifferencesTests
         AcceptedDifferences rules = AcceptedDifferences.Load(Path.Combine(AppContext.BaseDirectory, AcceptedDifferences.DefaultFileName));
 
         Assert.All(rules.Rules, r => Assert.StartsWith("docs/", r.Docs, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Load_ShippedRules_AcceptTheRowsWithANulCharacter_AndNothingElse()
+    {
+        AcceptedDifferences rules = AcceptedDifferences.Load(Path.Combine(AppContext.BaseDirectory, AcceptedDifferences.DefaultFileName));
+        // The old pipeline wrote the row to Cosmos; the new one rejects it, recording the NUL as ␀
+        JsonObject withNul = new() { ["KS4_UPN"] = "A12345\0789012" };
+        JsonObject rejected = new() { ["KS4_UPN"] = "A12345␀789012" };
+        JsonObject other = new() { ["KS4_UPN"] = "A123456789012" };
+
+        Assert.NotNull(rules.FindRule(new Difference("pupil-noskill", DifferenceKinds.RowMissingInNew, "KS4", null, "P1", OldValue: withNul.ToJsonString())));
+        Assert.NotNull(rules.FindRule(new Difference("rejected-rows", DifferenceKinds.RowMissingInOld, "KS4", null, "f.txt", NewValue: rejected.ToJsonString())));
+        Assert.Null(rules.FindRule(new Difference("pupil-noskill", DifferenceKinds.RowMissingInNew, "KS4", null, "P1", OldValue: other.ToJsonString())));
+        Assert.Null(rules.FindRule(new Difference("rejected-rows", DifferenceKinds.RowMissingInOld, "KS4", null, "f.txt", NewValue: other.ToJsonString())));
     }
 
     private static AcceptedDifferenceRule Rule(

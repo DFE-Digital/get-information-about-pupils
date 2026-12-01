@@ -201,10 +201,15 @@ pipeline parsed slashed NPD dates month-first, so `01/02/2015` was 2 January; it
 | A row has no PupilMatchingRef | The row is rejected |
 | A row's DOB isn't a valid date | The row is rejected |
 | A row's academic year isn't the one in the file's name | The row is rejected |
+| A row has a NUL character in any value | The row is rejected |
 | Every row is rejected, or there are no rows | The data file fails, with the first rejected row's reasons |
 | The stored data for the dataset and academic year is from a more mature file | The data file fails |
 
 Rejected rows are recorded in `ingest_rejected_rows`. There's no limit on how many rows can be rejected.
+
+Postgres can't store a NUL character in text or JSON, so a row with one is rejected, in every dataset, and the NUL is
+recorded as `␀` in `ingest_rejected_rows`. The old pipeline wrote such rows to Cosmos. Production's 2024/2025
+unamended KS4 file has one, in a UPN.
 
 ### Writing the records
 
@@ -252,6 +257,7 @@ have more than one.
 | A row has no PupilMatchingRef | The row is rejected |
 | A row's DOB isn't a valid date | The row is rejected |
 | A row's `Adopted` is `1` | The row is rejected; pupils adopted from care aren't loaded |
+| A row has a NUL character in any value | The row is rejected, as for [NPD datasets](#rejected-rows-and-failed-files) |
 | Every row is rejected, or there are no rows | The data file fails, with the first rejected row's reasons |
 | The stored data is from a more recent file | The data file fails |
 
@@ -346,6 +352,7 @@ keeps `null` in `data`, but its record is stored under the file's academic year.
 | A row has no ULN | The row is rejected |
 | A row's DOB isn't a valid date | The row is rejected |
 | A row's `ACAD_YEAR` isn't the one in the file's name, as `2025/26` or `2025/2026` | The row is rejected |
+| A row has a NUL character in any value | The row is rejected, as for [NPD datasets](#rejected-rows-and-failed-files) |
 | Every row is rejected, or there are no rows | The data file fails, with the first rejected row's reasons |
 
 The ULN's format isn't checked, as in the old pipeline. The old pipeline stored each row under its own `ACAD_YEAR`, so
@@ -388,6 +395,7 @@ the run's records written.
 | Problem | Outcome |
 | --- | --- |
 | The file is empty, is missing one of the columns above, or has two columns with the same name | The data file fails |
+| A row has a NUL character in any value | The row is rejected, as for [NPD datasets](#rejected-rows-and-failed-files), and isn't written |
 | There are no rows | The data file fails |
 
 The [differences for every prepared download](#prepared-downloads) apply; in particular, `CLA_DOB` is written as it
