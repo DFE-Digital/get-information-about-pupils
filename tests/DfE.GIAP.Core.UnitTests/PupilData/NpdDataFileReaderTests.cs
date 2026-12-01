@@ -63,6 +63,51 @@ public class NpdDataFileReaderTests
         Assert.Equal("other", JsonNode.Parse(row.Data)!["OTHER"]!.GetValue<string>());
     }
 
+    [Theory]
+    [MemberData(nameof(Datasets))]
+    public async Task ReadRowsAsync_AnOlderFileWithTheFormerSexColumn_ReadsSexFromIt(IngestDataset dataset)
+    {
+        // E.g. KS2's GENDER, which production's files had until 2023/2024
+        NpdDatasetDefinition definition = NpdDatasetDefinition.All[dataset];
+        string[] columns = [.. definition.Columns.Select(c => c == definition.Sex ? definition.FormerSex.ToUpperInvariant() : c)];
+
+        (NpdFileRow[] rows, _) = await ReadAsync(
+            definition,
+            string.Join('\t', columns) + "\n" + string.Join('\t', columns.Select(c =>
+                c == definition.PupilMatchingRef ? "P1"
+                : c == definition.Dob ? "2015-02-01"
+                : c == definition.AcademicYear ? AcademicYear
+                : c.Equals(definition.FormerSex, StringComparison.OrdinalIgnoreCase) ? "F"
+                : "1")));
+
+        Assert.Equal("F", Assert.Single(rows).Sex);
+    }
+
+    [Fact]
+    public void FormerSex_IsTheOldPipelinesGenderColumn()
+    {
+        Assert.Equal(
+            ["Gender", "Gender", "Gender", "FSP_Gender", "Phonics_Gender", "Gender", "Gender", "KS4_Gender", "Gender"],
+            NpdDatasetDefinition.All.Values.OrderBy(d => d.Dataset).Select(d => d.FormerSex));
+    }
+
+    [Fact]
+    public async Task ReadRowsAsync_AFileWithBothSexColumns_ReadsSex()
+    {
+        (NpdFileRow[] rows, _) = await ReadAsync(Census, CensusHeader + "\tGender\n" + CensusRow() + "\tX\n");
+
+        Assert.Equal("M", Assert.Single(rows).Sex);
+    }
+
+    [Fact]
+    public async Task OpenAsync_NeitherSexColumn_Throws()
+    {
+        IngestDataFileException exception = await Assert.ThrowsAsync<IngestDataFileException>(
+            () => ReadAsync(Census, "PupilMatchingRef\tAcademicYear\tLA\tEstab\tURN\tUPN\tSurname\tForename\tMiddleNames\tDOB\n"));
+
+        Assert.Equal("The data file is missing the following columns: 'Sex'.", exception.Message);
+    }
+
     [Fact]
     public void Definitions_CoverEveryNpdDataset()
     {
