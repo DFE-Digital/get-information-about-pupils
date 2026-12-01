@@ -20,7 +20,7 @@ public sealed class NpdDataFileReader : IDisposable
     private readonly ColumnIndexes _columns;
     private readonly int? _entryDateIndex;
 
-    private NpdDataFileReader(DataFileReader reader, NpdDatasetDefinition definition, string academicYear)
+    private NpdDataFileReader(DataFileReader reader, NpdDatasetDefinition definition, string academicYear, int sex)
     {
         _reader = reader;
         _academicYear = academicYear;
@@ -33,7 +33,7 @@ public sealed class NpdDataFileReader : IDisposable
             reader.GetColumn(definition.Surname),
             reader.GetColumn(definition.Forename),
             definition.MiddleNames is null ? null : reader.GetColumn(definition.MiddleNames),
-            reader.GetColumn(definition.Sex),
+            sex,
             new Column(definition.Dob, reader.GetColumn(definition.Dob)),
             new Column(definition.AcademicYear, reader.GetColumn(definition.AcademicYear)));
         _entryDateIndex = reader.FindColumn(EntryDateColumn);
@@ -59,9 +59,16 @@ public sealed class NpdDataFileReader : IDisposable
         ArgumentNullException.ThrowIfNull(definition);
         ArgumentException.ThrowIfNullOrEmpty(academicYear);
 
-        DataFileReader reader = await DataFileReader.OpenAsync(content, definition.Columns, cancellationToken);
+        DataFileReader reader = await DataFileReader.OpenAsync(content, definition.Columns.Where(c => c != definition.Sex), cancellationToken);
 
-        return new NpdDataFileReader(reader, definition, academicYear);
+        // Older files have the former sex column instead
+        if ((reader.FindColumn(definition.Sex) ?? reader.FindColumn(definition.FormerSex)) is not { } sex)
+        {
+            reader.Dispose();
+            throw new IngestDataFileException($"The data file is missing the following columns: '{definition.Sex}'.");
+        }
+
+        return new NpdDataFileReader(reader, definition, academicYear, sex);
     }
 
     /// <summary>

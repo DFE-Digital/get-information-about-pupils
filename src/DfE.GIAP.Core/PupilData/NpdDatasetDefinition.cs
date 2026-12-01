@@ -84,6 +84,12 @@ public sealed record NpdDatasetDefinition(
             AcademicYear: "ACADYR")
     };
 
+    /// <summary>
+    /// The column that files before 2024 have instead of <see cref="Sex"/>, e.g. KS2's <c>GENDER</c> or census's
+    /// <c>Gender</c>. The old pipeline read it until it was switched to the sex column, so these files are in Cosmos.
+    /// </summary>
+    public string FormerSex => $"{Sex[..^"Sex".Length]}Gender";
+
     public IEnumerable<string> Columns =>
         new[] { PupilMatchingRef, LaCode, EstablishmentNumber, Urn, Upn, Surname, Forename, MiddleNames, Sex, Dob, AcademicYear }
             .OfType<string>();

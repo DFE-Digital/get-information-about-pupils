@@ -172,6 +172,12 @@ identifying columns (PupilMatchingRef, LA, Estab, URN, UPN, surname, forename, m
 academic year) are listed in `NpdDatasetDefinition`, ported from the old pipeline's `dictionary_mapping_to_master`.
 Column names are matched case-insensitively.
 
+Files from before 2024 have a gender column instead of a sex column, e.g. KS2's `GENDER` rather than `SEX`, or
+census's `Gender` rather than `Sex`. A file without the sex column has its sex read from the gender column. The old
+pipeline read the gender column until February 2024, when it was switched to the sex column, so its current version
+fails these files, but it loaded them into Cosmos at the time. Production's KS1 2022 and 2023 files and its KS2 2023
+final file have `GENDER`.
+
 Every column in a row is stored in the record's `data`, not just the identifying ones:
 
 - Values are trimmed and stored as strings exactly as they are in the file. An empty value is `null`; anything else,
