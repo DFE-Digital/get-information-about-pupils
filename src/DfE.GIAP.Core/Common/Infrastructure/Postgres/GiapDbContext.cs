@@ -34,11 +34,12 @@ public class GiapDbContext(DbContextOptions<GiapDbContext> options) : DbContext(
 
     public DbSet<IngestRejectedRow> IngestRejectedRows => Set<IngestRejectedRow>();
 
-    public static GiapDbContext Create(string? connectionString, int? commandTimeout = null) => new(CreateOptions(connectionString, commandTimeout));
+    public static GiapDbContext Create(string? connectionString, TimeSpan? commandTimeout = null) => new(CreateOptions(connectionString, commandTimeout));
 
-    public static void ConfigureOptions(DbContextOptionsBuilder builder, string? connectionString = null, int? commandTimeout = null) =>
+    /// <param name="commandTimeout">How long a command can run for; Npgsql's default is 30 seconds.</param>
+    public static void ConfigureOptions(DbContextOptionsBuilder builder, string? connectionString = null, TimeSpan? commandTimeout = null) =>
         builder
-            .UseNpgsql(connectionString)
+            .UseNpgsql(connectionString, npgsql => npgsql.CommandTimeout(commandTimeout is { } timeout ? (int)timeout.TotalSeconds : null))
             .UseSnakeCaseNamingConvention()
             .UseSeeding((context, _) => ((GiapDbContext)context).SeedData())
             .UseAsyncSeeding((context, _, cancellationToken) => ((GiapDbContext)context).SeedDataAsync(cancellationToken));
@@ -63,7 +64,7 @@ public class GiapDbContext(DbContextOptions<GiapDbContext> options) : DbContext(
     }
 #pragma warning restore CA1822
 
-    private static DbContextOptions<GiapDbContext> CreateOptions(string? connectionString, int? commandTimeout)
+    private static DbContextOptions<GiapDbContext> CreateOptions(string? connectionString, TimeSpan? commandTimeout)
     {
         DbContextOptionsBuilder<GiapDbContext> optionsBuilder = new DbContextOptionsBuilder<GiapDbContext>();
         ConfigureOptions(optionsBuilder, connectionString, commandTimeout);

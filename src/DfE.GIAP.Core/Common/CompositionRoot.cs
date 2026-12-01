@@ -34,18 +34,19 @@ public static class CompositionRoot
         return services;
     }
 
-    public static IServiceCollection AddGiapDbContext(this IServiceCollection services, string connectionString)
+    /// <param name="commandTimeout">How long a command can run for; Npgsql's default is 30 seconds.</param>
+    public static IServiceCollection AddGiapDbContext(this IServiceCollection services, string connectionString, TimeSpan? commandTimeout = null)
     {
         ArgumentNullException.ThrowIfNull(services);
         ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
 
         services
             .AddDbContext<GiapDbContext>(
-                options => GiapDbContext.ConfigureOptions(options, connectionString),
+                options => GiapDbContext.ConfigureOptions(options, connectionString, commandTimeout),
                 contextLifetime: ServiceLifetime.Scoped,
                 optionsLifetime: ServiceLifetime.Singleton)
             .AddDbContextFactory<GiapDbContext>(
-                options => GiapDbContext.ConfigureOptions(options, connectionString),
+                options => GiapDbContext.ConfigureOptions(options, connectionString, commandTimeout),
                 lifetime: ServiceLifetime.Singleton);
 
         return services;
