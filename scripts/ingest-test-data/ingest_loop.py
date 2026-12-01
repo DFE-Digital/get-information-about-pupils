@@ -14,13 +14,17 @@ Each run:
 4. Starts the real Worker, with the Local environment's behaviour but none of your User Secrets.
 5. History: uploads each zip to <folder>/upload/ in the order the old pipeline processed it, one at a time, enqueues
    the poll job straight away rather than waiting for the minute, and waits for the zip to finish. Each zip has an
-   expected outcome, worked out from what has happened so far (maturity rule, pupil premium recency, duplicates).
+   expected outcome, worked out from what has happened so far (maturity rule, pupil premium recency, duplicates)
+   and from the zip (a census or pupil premium year that isn't two consecutive years, more than one data file).
 6. Replays: replays the latest zip of each dataset (should succeed) and zips that should now be refused (an
    earlier maturity, an older pupil premium file), checking that the data and prepared downloads haven't changed.
 7. Writes reports to <data dir>/results/<time>-<commit>/ and compares them with the previous run.
 
 It exits with 1 if any zip didn't do what was expected or a replay changed data. Results can contain values from the
 data (errors can quote rows), so they're kept in the data dir.
+
+On macOS, the run stops the Mac sleeping while it's running (with caffeinate), as a full run takes hours. Closing the
+lid still sleeps it.
 """
 
 from __future__ import annotations
@@ -35,6 +39,7 @@ import signal
 import subprocess
 import sys
 import time
+import zipfile
 from datetime import datetime
 from pathlib import Path
 
@@ -262,12 +267,23 @@ def load_manifest(data_dir, folders):
             "maturity": maturities.pop() if len(maturities) == 1 else "U",
             "term": next((t for t in ("autumn", "spring", "summer") if t in words), ""),
             "size": local.stat().st_size if local.exists() else 0,
+            "data_files": count_data_files(local) if local.exists() else 0,
+            # Census and pupil premium years are two 2-digit years, e.g. 2526
+            "bad_year": folder in ("census", "pupil-premium") and len(years) == 1 and years[0] % 100 != (years[0] // 100 + 1) % 100,
         }
         if not local.exists():
             log(f"!! Missing {local}; skipping it")
         elif not folders or folder in folders:
             rows.append(r)
     return rows
+
+
+def count_data_files(local):
+    """The zip's data files, as the pipeline sees them: not metadata documents or hidden files."""
+    with zipfile.ZipFile(local) as z:
+        names = [n for n in z.namelist() if not n.endswith("/") and not n.startswith("__MACOSX/")]
+    return sum(1 for n in names
+               if not Path(n).name.startswith(".") and Path(n).suffix.lower() not in (".xlsx", ".doc", ".docx"))
 
 
 class State:
@@ -283,6 +299,8 @@ class State:
         rank = RANK.get(r["maturity"], 0)
         if r["path"] in self.succeeded:
             return "Duplicate", "already processed, so it's moved to error/ without being processed"
+        if r["bad_year"]:
+            return "Failed", "its year isn't two consecutive years (the old pipeline loaded it under a wrong year)"
         if r["folder"] == "pupil-premium":
             if r["maturity"] == "A":
                 return "Failed", "pupil premium A files are refused"
@@ -294,6 +312,8 @@ class State:
                 return "Failed", "less mature than the stored data (by the zip's name)"
         if r["stage"] == "failed":
             return "Failed?", "the old pipeline failed on it"
+        if r["data_files"] > 1:
+            return "Failed?", "it has more than one data file (the old pipeline processed only the first)"
         return "Succeeded", ""
 
     def record(self, r):
@@ -520,6 +540,10 @@ def run(args):
     previous = sorted(p.parent for p in results.glob("*/summary.md")) if results.exists() else []
     out = results / f"{datetime.now():%Y%m%d-%H%M%S}-{commit}{'-dirty' if dirty else ''}"
     out.mkdir(parents=True)
+
+    # A full run takes hours; a Mac that sleeps part way through makes every step after it take far longer
+    if shutil.which("caffeinate"):
+        subprocess.Popen(["caffeinate", "-i", "-s", "-w", str(os.getpid())])
 
     build()
     start_postgres()
