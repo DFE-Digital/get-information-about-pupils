@@ -96,6 +96,9 @@ flowchart TD
 
 Each data file is committed separately. A zip whose data files partly fail still keeps the data that was written.
 
+The Worker's database commands can run for up to an hour, not Npgsql's default of 30 seconds: writing a
+production-sized census, KS4 or pupil premium file runs statements that take several minutes.
+
 ## Metadata documents
 
 Zips usually contain documents alongside the data files that describe the dataset, such as its columns and the codes

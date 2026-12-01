@@ -33,7 +33,9 @@ string ingestStorageConnectionString = builder.Configuration.GetConnectionString
     throw new InvalidOperationException($"Connection string '{IngestStorage.ConnectionName}' not found.");
 
 builder.Services
-    .AddGiapDbContext(postgresConnectionString)
+    // Ingesting a production-sized file runs statements that take minutes, such as grouping a census file's rows by
+    // pupil, so the Worker's commands can run for much longer than Npgsql's default of 30 seconds
+    .AddGiapDbContext(postgresConnectionString, commandTimeout: TimeSpan.FromHours(1))
     .AddGiasDependencies()
     .AddIngestDependencies(ingestStorageConnectionString)
     .AddPupilDataDependencies();
