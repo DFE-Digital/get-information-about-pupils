@@ -138,6 +138,25 @@ public sealed class NpdIngestTests : IClassFixture<AzuriteFixture>, IAsyncLifeti
     }
 
     [Fact]
+    public async Task ProcessAsync_MoreRejectedRowsThanABatch_AreAllWritten()
+    {
+        const int rejected = IngestRejectedRows.DefaultBatchSize + 1;
+        string rows = string.Concat(Enumerable.Range(1, rejected).Select(i =>
+            $"P{i}\t2024/2025\t201\t3614\t100000\tA123456789012\tSmith\tAlex\t\tM\tbad\n"));
+
+        await UploadAndProcessAsync(
+            ("NPD_Census_2425_KtS_Autumn.txt",
+                "PupilMatchingRef\tAcademicYear\tLA\tEstab\tURN\tUPN\tSurname\tForename\tMiddleNames\tSex\tDOB\n" +
+                rows +
+                "Q1\t2024/2025\t201\t3614\t100000\tB123456789012\tJones\tSam\t\tF\t2015-02-01\n"));
+
+        await using GiapDbContext dbContext = _postgres.CreateDbContext();
+        IngestRun run = await dbContext.IngestRuns.SingleAsync();
+        Assert.Equal((IngestRunStatus.Succeeded, rejected + 1, 1, rejected), (run.Status, run.RecordsRead, run.RecordsWritten, run.RecordsRejected));
+        Assert.Equal(rejected, await dbContext.IngestRejectedRows.CountAsync());
+    }
+
+    [Fact]
     public async Task ProcessAsync_EveryRowRejected_FailsDataFile()
     {
         await UploadAndProcessAsync(

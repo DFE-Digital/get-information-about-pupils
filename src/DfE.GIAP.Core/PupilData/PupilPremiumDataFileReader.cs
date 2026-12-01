@@ -83,17 +83,22 @@ public sealed class PupilPremiumDataFileReader : IDisposable
     /// <inheritdoc cref="DataFileReader.RowsRead"/>
     public int RowsRead => _reader.RowsRead;
 
-    public IReadOnlyList<IngestRowRejection> RejectedRows => _reader.RejectedRows;
+    /// <inheritdoc cref="DataFileReader.RejectedRows"/>
+    public IngestRejectedRows RejectedRows => _reader.RejectedRows;
 
     /// <summary>
     /// Reads the file's header.
     /// </summary>
+    /// <param name="rejectedRows">Where rejected rows are recorded; by default, they're kept in memory.</param>
     /// <exception cref="IngestDataFileException">The file is empty, or its header is missing a column.</exception>
-    public static async Task<PupilPremiumDataFileReader> OpenAsync(Stream content, CancellationToken cancellationToken = default)
+    public static async Task<PupilPremiumDataFileReader> OpenAsync(
+        Stream content,
+        IngestRejectedRows? rejectedRows = null,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(content);
 
-        DataFileReader reader = await DataFileReader.OpenAsync(content, _requiredColumns, cancellationToken);
+        DataFileReader reader = await DataFileReader.OpenAsync(content, _requiredColumns, rejectedRows, cancellationToken);
 
         return new PupilPremiumDataFileReader(reader);
     }

@@ -78,7 +78,7 @@ public sealed class PupilPremiumPreparedDownloads(PreparedDownloadWriter writer)
     {
         ArgumentNullException.ThrowIfNull(content);
 
-        using DataFileReader reader = await DataFileReader.OpenAsync(content, _requiredColumns, cancellationToken);
+        using DataFileReader reader = await DataFileReader.OpenAsync(content, _requiredColumns, cancellationToken: cancellationToken);
     }
 
     /// <returns>The number of files written.</returns>
@@ -88,7 +88,7 @@ public sealed class PupilPremiumPreparedDownloads(PreparedDownloadWriter writer)
         ArgumentNullException.ThrowIfNull(content);
         ArgumentNullException.ThrowIfNull(attributes);
 
-        using DataFileReader reader = await DataFileReader.OpenAsync(content, _requiredColumns, cancellationToken);
+        using DataFileReader reader = await DataFileReader.OpenAsync(content, _requiredColumns, cancellationToken: cancellationToken);
 
         return await writer.WriteAsync(GetAudiences(attributes), ReadRowsAsync(reader, cancellationToken), cancellationToken);
     }

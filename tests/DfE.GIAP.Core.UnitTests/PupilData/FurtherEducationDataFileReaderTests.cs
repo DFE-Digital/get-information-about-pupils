@@ -89,7 +89,7 @@ public class FurtherEducationDataFileReaderTests
 
         Assert.Equal(["2"], rows.Select(r => r.Uln));
         Assert.Equal(2, reader.RowsRead);
-        IngestRowRejection rejection = Assert.Single(reader.RejectedRows);
+        IngestRowRejection rejection = Assert.Single(reader.RejectedRows.Unwritten);
         Assert.Equal(1, rejection.RowNumber);
         Assert.Equal(
             [
@@ -124,7 +124,7 @@ public class FurtherEducationDataFileReaderTests
         Assert.Empty(rows);
         Assert.Equal(
             [$"ACAD_YEAR '{academicYear}' doesn't match the file's academic year, 2025/2026."],
-            Assert.Single(reader.RejectedRows).Reasons);
+            Assert.Single(reader.RejectedRows.Unwritten).Reasons);
     }
 
     [Fact]

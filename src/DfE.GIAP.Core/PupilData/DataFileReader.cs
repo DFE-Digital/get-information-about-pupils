@@ -48,12 +48,17 @@ public sealed class DataFileReader : IDisposable
     private readonly string[] _header;
     // The position in the file of each column in _header
     private readonly int[] _fieldIndices;
-    private readonly List<IngestRowRejection> _rejectedRows = [];
 
-    private DataFileReader(StreamReader streamReader, CsvParser parser, string[] fileHeader, IEnumerable<string> requiredColumns)
+    private DataFileReader(
+        StreamReader streamReader,
+        CsvParser parser,
+        string[] fileHeader,
+        IEnumerable<string> requiredColumns,
+        IngestRejectedRows rejectedRows)
     {
         _streamReader = streamReader;
         _parser = parser;
+        RejectedRows = rejectedRows;
         // The old pipeline's Spark reader named these _c<n>, and they're empty in the files that have them
         _fieldIndices = [.. Enumerable.Range(0, fileHeader.Length).Where(i => fileHeader[i].Length > 0)];
         _header = [.. _fieldIndices.Select(i => fileHeader[i])];
@@ -90,7 +95,10 @@ public sealed class DataFileReader : IDisposable
     /// </summary>
     public int RowsRead { get; private set; }
 
-    public IReadOnlyList<IngestRowRejection> RejectedRows => _rejectedRows;
+    /// <summary>
+    /// The rows that were rejected, by the caller or by the reader.
+    /// </summary>
+    public IngestRejectedRows RejectedRows { get; }
 
     /// <summary>
     /// Reads the file's header.
@@ -99,9 +107,11 @@ public sealed class DataFileReader : IDisposable
     /// The file is empty, its header is missing one of <paramref name="requiredColumns"/>, or two of its columns have
     /// the same name.
     /// </exception>
+    /// <param name="rejectedRows">Where rejected rows are recorded; by default, they're kept in memory.</param>
     public static async Task<DataFileReader> OpenAsync(
         Stream content,
         IEnumerable<string> requiredColumns,
+        IngestRejectedRows? rejectedRows = null,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(content);
@@ -119,7 +129,7 @@ public sealed class DataFileReader : IDisposable
                 throw new IngestDataFileException("The data file is empty.");
             }
 
-            return new DataFileReader(streamReader, parser, [.. parser.Record!.Select(c => c.Trim())], requiredColumns);
+            return new DataFileReader(streamReader, parser, [.. parser.Record!.Select(c => c.Trim())], requiredColumns, rejectedRows ?? new());
         }
         catch
         {
@@ -149,13 +159,14 @@ public sealed class DataFileReader : IDisposable
     /// </summary>
     /// <remarks>
     /// A row with a NUL character in any of its values is rejected here, and isn't returned: Postgres can't store
-    /// NUL in text or JSON.
+    /// NUL in text or JSON. The rows rejected so far are written whenever there's a batch of them.
     /// </remarks>
     public async IAsyncEnumerable<DataFileRow> ReadRowsAsync([EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         while (await _parser.ReadAsync())
         {
             cancellationToken.ThrowIfCancellationRequested();
+            await RejectedRows.WriteIfBatchFullAsync(cancellationToken);
 
             RowsRead++;
             string?[] values = [.. _fieldIndices.Select(i => i < _parser.Count ? NullIfEmpty(_parser[i]) : null)];
@@ -178,7 +189,7 @@ public sealed class DataFileReader : IDisposable
         ArgumentNullException.ThrowIfNull(reasons);
 
         // A NUL is recorded as ␀, as the rejected row is stored in Postgres too
-        _rejectedRows.Add(new IngestRowRejection(
+        RejectedRows.Add(new IngestRowRejection(
             row.RowNumber,
             _header.Select((c, i) => KeyValuePair.Create(c, row.Values[i]?.Replace('\0', '␀'))).ToDictionary(),
             reasons));

@@ -42,24 +42,31 @@ public sealed class NpdDataFileReader : IDisposable
     /// <inheritdoc cref="DataFileReader.RowsRead"/>
     public int RowsRead => _reader.RowsRead;
 
-    public IReadOnlyList<IngestRowRejection> RejectedRows => _reader.RejectedRows;
+    /// <inheritdoc cref="DataFileReader.RejectedRows"/>
+    public IngestRejectedRows RejectedRows => _reader.RejectedRows;
 
     /// <summary>
     /// Reads the file's header.
     /// </summary>
     /// <param name="academicYear">The academic year from the file's name, e.g. <c>2024/2025</c>.</param>
+    /// <param name="rejectedRows">Where rejected rows are recorded; by default, they're kept in memory.</param>
     /// <exception cref="IngestDataFileException">The file is empty, or its header is missing a column.</exception>
     public static async Task<NpdDataFileReader> OpenAsync(
         Stream content,
         NpdDatasetDefinition definition,
         string academicYear,
+        IngestRejectedRows? rejectedRows = null,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(content);
         ArgumentNullException.ThrowIfNull(definition);
         ArgumentException.ThrowIfNullOrEmpty(academicYear);
 
-        DataFileReader reader = await DataFileReader.OpenAsync(content, definition.Columns.Where(c => c != definition.Sex), cancellationToken);
+        DataFileReader reader = await DataFileReader.OpenAsync(
+            content,
+            definition.Columns.Where(c => c != definition.Sex),
+            rejectedRows,
+            cancellationToken);
 
         // Older files have the former sex column instead
         if ((reader.FindColumn(definition.Sex) ?? reader.FindColumn(definition.FormerSex)) is not { } sex)
