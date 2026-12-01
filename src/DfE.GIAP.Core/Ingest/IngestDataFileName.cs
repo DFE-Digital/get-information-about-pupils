@@ -144,6 +144,13 @@ public static class IngestDataFileName
             return $"20{startYear:00}/20{endYear:00}";
         }
 
+        // E.g. NPD_KS2_1819_A_KtS.txt, named like a census file, which would otherwise be for 1818/1819, so its every
+        // row would be rejected for its academic year
+        if (year < 2000)
+        {
+            throw new IngestDataFileNameException(fileName, $"The year must be the calendar year the academic year ends in, e.g. 2025 for 2024/2025, not {numbers[0]}.");
+        }
+
         return $"{year - 1}/{year}";
     }
 
