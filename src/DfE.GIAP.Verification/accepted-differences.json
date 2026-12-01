@@ -18,6 +18,19 @@
             "comparison": "downloads",
             "reason": "A date that isn't reformatted is written as it is in the data file, rather than as Spark formatted it.",
             "docs": "docs/file-ingestion.md#prepared-downloads"
+        },
+        {
+            "kind": "row-missing-in-new",
+            "oldValue": ".*\\\\u0000.*",
+            "reason": "A row with a NUL character is rejected, as Postgres can't store it.",
+            "docs": "docs/file-ingestion.md#rejected-rows-and-failed-files"
+        },
+        {
+            "kind": "row-missing-in-old",
+            "comparison": "rejected-rows",
+            "newValue": ".*\\\\u2400.*",
+            "reason": "A row with a NUL character is rejected, as Postgres can't store it; the NUL is recorded as ␀.",
+            "docs": "docs/file-ingestion.md#rejected-rows-and-failed-files"
         }
     ]
 }

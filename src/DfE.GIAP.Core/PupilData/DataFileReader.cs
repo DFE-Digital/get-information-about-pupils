@@ -16,7 +16,7 @@ namespace DfE.GIAP.Core.PupilData;
 /// Matches the old pipeline's reading. Files are always tab-separated UTF-8, whatever their extension. Column names
 /// are matched case-insensitively. Values are trimmed, and an empty value is null; anything else, including
 /// <c>NULL</c>, is kept as it is. A column with no name, e.g. from a header that ends with a tab, is skipped, as are
-/// values past the last column.
+/// values past the last column. A row with a NUL character is rejected.
 /// </remarks>
 public sealed class DataFileReader : IDisposable
 {
@@ -147,6 +147,10 @@ public sealed class DataFileReader : IDisposable
     /// <summary>
     /// Reads every row; each one has a value for every column in <see cref="Header"/>.
     /// </summary>
+    /// <remarks>
+    /// A row with a NUL character in any of its values is rejected here, and isn't returned: Postgres can't store
+    /// NUL in text or JSON.
+    /// </remarks>
     public async IAsyncEnumerable<DataFileRow> ReadRowsAsync([EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         while (await _parser.ReadAsync())
@@ -155,8 +159,16 @@ public sealed class DataFileReader : IDisposable
 
             RowsRead++;
             string?[] values = [.. _fieldIndices.Select(i => i < _parser.Count ? NullIfEmpty(_parser[i]) : null)];
+            DataFileRow row = new(RowsRead, values);
 
-            yield return new DataFileRow(RowsRead, values);
+            string[] withNul = [.. _header.Where((_, i) => values[i]?.Contains('\0', StringComparison.Ordinal) == true)];
+            if (withNul.Length > 0)
+            {
+                Reject(row, [.. withNul.Select(c => $"{c} has a NUL character, which can't be stored.")]);
+                continue;
+            }
+
+            yield return row;
         }
     }
 
@@ -165,9 +177,10 @@ public sealed class DataFileReader : IDisposable
         ArgumentNullException.ThrowIfNull(row);
         ArgumentNullException.ThrowIfNull(reasons);
 
+        // A NUL is recorded as ␀, as the rejected row is stored in Postgres too
         _rejectedRows.Add(new IngestRowRejection(
             row.RowNumber,
-            _header.Select((c, i) => KeyValuePair.Create(c, row.Values[i])).ToDictionary(),
+            _header.Select((c, i) => KeyValuePair.Create(c, row.Values[i]?.Replace('\0', '␀'))).ToDictionary(),
             reasons));
     }
 
