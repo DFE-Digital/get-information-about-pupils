@@ -54,6 +54,20 @@ public class IngestDataFileNameTests
     }
 
     [Theory]
+    // As in production, named like a census file
+    [InlineData("NPD_KS2_1819_A_KtS.txt")]
+    [InlineData("NPD_MTC_1999_F.txt")]
+    [InlineData("FE_SEN_0026.txt")]
+    [InlineData("GIAP_CLA_KS4_1925.txt")]
+    public void Parse_AYearBefore2000_Throws(string fileName)
+    {
+        IngestDataFileNameException ex = Assert.Throws<IngestDataFileNameException>(() => IngestDataFileName.Parse(fileName));
+
+        Assert.EndsWith("The year must be the calendar year the academic year ends in, e.g. 2025 for 2024/2025, not " +
+            $"{fileName.Split('_', '.').Single(w => w.Length == 4 && w.All(char.IsAsciiDigit))}.", ex.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
     [InlineData("KS2 metadata.xlsx", true)]
     [InlineData("Guidance.DOC", true)]
     [InlineData("Guidance.docx", true)]

@@ -99,14 +99,15 @@ Each data file is committed separately. A zip whose data files partly fail still
 The Worker's database commands can run for up to an hour, not Npgsql's default of 30 seconds: writing a
 production-sized census, KS4 or pupil premium file runs statements that take several minutes.
 
-Two deliberate differences from the old pipeline, both found replaying production's zips:
+Three deliberate differences from the old pipeline, all found replaying production's zips:
 
 | Old pipeline | Now |
 | --- | --- |
 | Processed only the first data file it found in a zip, and ignored the rest | Processes every data file. Production's MTC 2024 final zip has the same data twice, as `NPD_MTC_2024_F_GIAP_UTF8.txt` and `NPD_MTC_2024_GIAP_ANSI.txt`; the second has no maturity, so it's unamended, and it fails because the final file has just been loaded. The zip fails, but the first file's data is kept. |
 | Took any 4-digit number in a census file's name as two 2-digit years, so `NPD_Census_2026_GIAP_Autumn.txt` was loaded as academic year 2020/2026 | A census or pupil premium file's year must be two consecutive years, e.g. `2526`, or the data file fails. Production's 2025/2026 autumn census was uploaded as `NPD_Census_2026_GIAP_Autumn`; to load it, it needs uploading again with `2526` in its name. |
+| Took the year in any other dataset's file name as the calendar year the academic year ends in, whatever it was, so `NPD_KS2_1819_A_KtS.txt` was for 1818/1819 | A year before 2000 fails the data file on its name. Every row of that file would otherwise be rejected for its academic year: 7.6 million of them. The old pipeline failed it too, for other reasons. |
 
-Neither has an accepted difference in the verification tool, as its rules can't name a data file: a rule for the
+None has an accepted difference in the verification tool, as its rules can't name a data file: a rule for the
 misnamed census would also hide 2025/2026 autumn census rows that are missing for any other reason.
 
 ## Metadata documents
