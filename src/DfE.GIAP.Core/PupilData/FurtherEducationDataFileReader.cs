@@ -53,22 +53,25 @@ public sealed class FurtherEducationDataFileReader : IDisposable
     /// <inheritdoc cref="DataFileReader.RowsRead"/>
     public int RowsRead => _reader.RowsRead;
 
-    public IReadOnlyList<IngestRowRejection> RejectedRows => _reader.RejectedRows;
+    /// <inheritdoc cref="DataFileReader.RejectedRows"/>
+    public IngestRejectedRows RejectedRows => _reader.RejectedRows;
 
     /// <summary>
     /// Reads the file's header.
     /// </summary>
     /// <param name="academicYear">The academic year from the file's name, e.g. <c>2024/2025</c>.</param>
+    /// <param name="rejectedRows">Where rejected rows are recorded; by default, they're kept in memory.</param>
     /// <exception cref="IngestDataFileException">The file is empty, or its header is missing a column.</exception>
     public static async Task<FurtherEducationDataFileReader> OpenAsync(
         Stream content,
         string academicYear,
+        IngestRejectedRows? rejectedRows = null,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(content);
         ArgumentException.ThrowIfNullOrEmpty(academicYear);
 
-        DataFileReader reader = await DataFileReader.OpenAsync(content, _requiredColumns, cancellationToken);
+        DataFileReader reader = await DataFileReader.OpenAsync(content, _requiredColumns, rejectedRows, cancellationToken);
 
         return new FurtherEducationDataFileReader(reader, academicYear);
     }

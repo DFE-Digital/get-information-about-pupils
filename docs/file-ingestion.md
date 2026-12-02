@@ -221,7 +221,10 @@ pipeline parsed slashed NPD dates month-first, so `01/02/2015` was 2 January; it
 | Every row is rejected, or there are no rows | The data file fails, with the first rejected row's reasons |
 | The stored data for the dataset and academic year is from a more mature file | The data file fails |
 
-Rejected rows are recorded in `ingest_rejected_rows`. There's no limit on how many rows can be rejected.
+Rejected rows are recorded in `ingest_rejected_rows`. There's no limit on how many rows can be rejected. They're written
+in batches of 10,000 as they're found, rather than held in memory until the file is done, so a file with millions of
+rejected rows (such as production's KS2 2018/2019 file, with 7.6 million) doesn't run the Worker out of memory. The
+batches are in a transaction that's committed with the run's result, so a data file that fails leaves none.
 
 Postgres can't store a NUL character in text or JSON, so a row with one is rejected, in every dataset, and the NUL is
 recorded as `␀` in `ingest_rejected_rows`. The old pipeline wrote such rows to Cosmos. Production's 2024/2025

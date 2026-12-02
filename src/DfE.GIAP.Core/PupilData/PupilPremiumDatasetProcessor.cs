@@ -51,7 +51,7 @@ public sealed class PupilPremiumDatasetProcessor(PupilPremiumDataWriter writer, 
 
     private async Task<IngestDataFileResult> WritePupilsAsync(IngestDataFile file, string path, CancellationToken cancellationToken)
     {
-        using PupilPremiumDataFileReader reader = await PupilPremiumDataFileReader.OpenAsync(OpenRead(path), cancellationToken);
+        using PupilPremiumDataFileReader reader = await PupilPremiumDataFileReader.OpenAsync(OpenRead(path), file.RejectedRows, cancellationToken);
 
         // Before anything is written, so a file the prepared downloads can't be written from doesn't replace the pupils
         await using (FileStream content = OpenRead(path))
@@ -64,10 +64,7 @@ public sealed class PupilPremiumDatasetProcessor(PupilPremiumDataWriter writer, 
 
         if (!await rows.MoveNextAsync())
         {
-            throw new IngestDataFileException(reader.RejectedRows.Count == 0
-                ? "The data file has no rows."
-                : $"All {reader.RejectedRows.Count} rows in the data file were rejected. Row {reader.RejectedRows[0].RowNumber}: " +
-                  string.Join(" ", reader.RejectedRows[0].Reasons));
+            throw new IngestDataFileException(file.RejectedRows.NoRowsReason);
         }
 
         PupilPremiumFileWriteResult result = await writer.WriteFileAsync(
@@ -79,8 +76,7 @@ public sealed class PupilPremiumDatasetProcessor(PupilPremiumDataWriter writer, 
         return new IngestDataFileResult(
             RecordsRead: reader.RowsRead,
             RecordsWritten: result.RecordsWritten,
-            RecordsRemoved: result.RecordsRemoved,
-            RejectedRows: reader.RejectedRows);
+            RecordsRemoved: result.RecordsRemoved);
     }
 
     private static FileStream OpenRead(string path) =>

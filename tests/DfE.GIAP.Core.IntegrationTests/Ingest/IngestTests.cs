@@ -77,7 +77,7 @@ public sealed class IngestTests : IClassFixture<AzuriteFixture>, IAsyncLifetime
     [Fact]
     public async Task NewUpload_IsProcessedAndMovedToProcessed()
     {
-        _ks2Processor.Result = new IngestDataFileResult(RecordsRead: 3, RecordsWritten: 2, RecordsRemoved: 1, RejectedRows: []);
+        _ks2Processor.Result = new IngestDataFileResult(RecordsRead: 3, RecordsWritten: 2, RecordsRemoved: 1);
         await UploadZipAsync("ks2", Ks2ZipName, (Ks2DataFileName, "data"), ("KS2 metadata.xlsx", "metadata"));
 
         await ScanAndProcessAsync();
@@ -174,11 +174,8 @@ public sealed class IngestTests : IClassFixture<AzuriteFixture>, IAsyncLifetime
     [Fact]
     public async Task ProcessAsync_RecordsRejectedRows()
     {
-        _ks2Processor.Result = new IngestDataFileResult(
-            RecordsRead: 2,
-            RecordsWritten: 1,
-            RecordsRemoved: 0,
-            RejectedRows: [new IngestRowRejection(2, new Dictionary<string, string?> { ["UPN"] = null, ["KS2_MAT"] = "110" }, ["UPN is missing"])]);
+        _ks2Processor.Result = new IngestDataFileResult(RecordsRead: 2, RecordsWritten: 1, RecordsRemoved: 0);
+        _ks2Processor.Rejections = [new IngestRowRejection(2, new Dictionary<string, string?> { ["UPN"] = null, ["KS2_MAT"] = "110" }, ["UPN is missing"])];
         await UploadZipAsync("ks2", Ks2ZipName, (Ks2DataFileName, "data"));
 
         await ScanAndProcessAsync();
@@ -191,6 +188,40 @@ public sealed class IngestTests : IClassFixture<AzuriteFixture>, IAsyncLifetime
         Assert.Equal(2, row.RowNumber);
         Assert.Equal("""{"UPN": null, "KS2_MAT": "110"}""", row.Data);
         Assert.Equal(["UPN is missing"], row.Reasons);
+    }
+
+    [Fact]
+    public async Task ProcessAsync_ManyRejectedRows_AreWrittenInBatches_NotHeldInMemory()
+    {
+        // As in production's KS2 2018/2019 file, whose 7.6 million rows were all rejected and ran the Worker out of memory
+        const int rejected = (IngestRejectedRows.DefaultBatchSize * 2) + 1;
+        _ks2Processor.Result = new IngestDataFileResult(RecordsRead: rejected + 1, RecordsWritten: 1, RecordsRemoved: 0);
+        _ks2Processor.Rejections = Enumerable.Range(1, rejected)
+            .Select(i => new IngestRowRejection(i, new Dictionary<string, string?> { ["UPN"] = null }, ["UPN is missing"]));
+        await UploadZipAsync("ks2", Ks2ZipName, (Ks2DataFileName, "data"));
+
+        await ScanAndProcessAsync();
+
+        await using GiapDbContext dbContext = _postgres.CreateDbContext();
+        Assert.Equal(rejected, (await dbContext.IngestRuns.SingleAsync()).RecordsRejected);
+        Assert.Equal(rejected, await dbContext.IngestRejectedRows.CountAsync());
+        Assert.Equal(IngestRejectedRows.DefaultBatchSize, _ks2Processor.MostUnwritten);
+    }
+
+    [Fact]
+    public async Task ProcessAsync_ADataFileThatFails_LeavesNoRejectedRows_EvenThoseAlreadyWritten()
+    {
+        _ks2Processor.Rejections = Enumerable.Range(1, IngestRejectedRows.DefaultBatchSize + 1)
+            .Select(i => new IngestRowRejection(i, new Dictionary<string, string?> { ["UPN"] = null }, ["UPN is missing"]));
+        _ks2Processor.FailOn = Ks2DataFileName;
+        await UploadZipAsync("ks2", Ks2ZipName, (Ks2DataFileName, "data"));
+
+        await ScanAndProcessAsync();
+
+        await using GiapDbContext dbContext = _postgres.CreateDbContext();
+        IngestRun run = await dbContext.IngestRuns.SingleAsync();
+        Assert.Equal((IngestRunStatus.Failed, null), (run.Status, run.RecordsRejected));
+        Assert.Empty(await dbContext.IngestRejectedRows.ToListAsync());
     }
 
     [Fact]
@@ -523,7 +554,12 @@ public sealed class IngestTests : IClassFixture<AzuriteFixture>, IAsyncLifetime
 
         public List<ProcessedFile> Processed { get; } = [];
 
-        public IngestDataFileResult Result { get; set; } = new(RecordsRead: 1, RecordsWritten: 1, RecordsRemoved: 0, RejectedRows: []);
+        public IngestDataFileResult Result { get; set; } = new(RecordsRead: 1, RecordsWritten: 1, RecordsRemoved: 0);
+
+        // Rejected as a reader would: added one at a time, with a batch written whenever there's a full one
+        public IEnumerable<IngestRowRejection> Rejections { get; set; } = [];
+
+        public int MostUnwritten { get; private set; }
 
         public string? FailOn { get; set; }
 
@@ -531,6 +567,13 @@ public sealed class IngestTests : IClassFixture<AzuriteFixture>, IAsyncLifetime
         {
             using StreamReader reader = new(file.Content);
             Processed.Add(new ProcessedFile(file.Name, file.Attributes, await reader.ReadToEndAsync(cancellationToken)));
+
+            foreach (IngestRowRejection rejection in Rejections)
+            {
+                await file.RejectedRows.WriteIfBatchFullAsync(cancellationToken);
+                file.RejectedRows.Add(rejection);
+                MostUnwritten = Math.Max(MostUnwritten, file.RejectedRows.Unwritten.Count);
+            }
 
             return file.Name == FailOn ? throw new InvalidOperationException("Processing failed.") : Result;
         }

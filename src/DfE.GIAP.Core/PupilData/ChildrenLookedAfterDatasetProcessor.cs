@@ -27,7 +27,7 @@ public sealed class ChildrenLookedAfterDatasetProcessor(PreparedDownloadWriter w
     {
         ArgumentNullException.ThrowIfNull(file);
 
-        using DataFileReader reader = await DataFileReader.OpenAsync(file.Content, _requiredColumns, cancellationToken);
+        using DataFileReader reader = await DataFileReader.OpenAsync(file.Content, _requiredColumns, file.RejectedRows, cancellationToken);
         int la = reader.GetColumn(LaColumn);
 
         // The old pipeline's file names, e.g. ks4_2025_cla for 2024/2025
@@ -47,8 +47,7 @@ public sealed class ChildrenLookedAfterDatasetProcessor(PreparedDownloadWriter w
         return new IngestDataFileResult(
             RecordsRead: reader.RowsRead,
             RecordsWritten: reader.RowsRead - reader.RejectedRows.Count - rowsWithoutLa,
-            RecordsRemoved: 0,
-            RejectedRows: reader.RejectedRows);
+            RecordsRemoved: 0);
 
         async IAsyncEnumerable<PreparedDownloadRow> ReadRowsAsync([EnumeratorCancellation] CancellationToken cancellationToken)
         {

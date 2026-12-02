@@ -20,6 +20,7 @@ public sealed class NpdDatasetProcessor(NpdDataWriter writer) : IIngestDatasetPr
             file.Content,
             definition,
             file.Attributes.AcademicYear,
+            file.RejectedRows,
             cancellationToken);
 
         // Find the first valid row before writing, so a file with none fails with the reason
@@ -27,10 +28,7 @@ public sealed class NpdDatasetProcessor(NpdDataWriter writer) : IIngestDatasetPr
 
         if (!await rows.MoveNextAsync())
         {
-            throw new IngestDataFileException(reader.RejectedRows.Count == 0
-                ? "The data file has no rows."
-                : $"All {reader.RejectedRows.Count} rows in the data file were rejected. Row {reader.RejectedRows[0].RowNumber}: " +
-                  string.Join(" ", reader.RejectedRows[0].Reasons));
+            throw new IngestDataFileException(file.RejectedRows.NoRowsReason);
         }
 
         NpdFileWriteResult result = await writer.WriteFileAsync(
@@ -43,8 +41,7 @@ public sealed class NpdDatasetProcessor(NpdDataWriter writer) : IIngestDatasetPr
         return new IngestDataFileResult(
             RecordsRead: reader.RowsRead,
             RecordsWritten: result.RecordsWritten,
-            RecordsRemoved: result.RecordsRemoved,
-            RejectedRows: reader.RejectedRows);
+            RecordsRemoved: result.RecordsRemoved);
     }
 
     private static async IAsyncEnumerable<NpdFileRow> ReadRemainingAsync(IAsyncEnumerator<NpdFileRow> rows)

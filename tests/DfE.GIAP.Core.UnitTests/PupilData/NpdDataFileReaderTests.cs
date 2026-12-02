@@ -173,7 +173,7 @@ public class NpdDataFileReaderTests
         (NpdFileRow[] rows, NpdDataFileReader reader) = await ReadAsync(Census, CensusHeader + "\n" + CensusRow(dob: dob));
 
         Assert.Empty(rows);
-        IngestRowRejection rejection = Assert.Single(reader.RejectedRows);
+        IngestRowRejection rejection = Assert.Single(reader.RejectedRows.Unwritten);
         Assert.Equal(1, rejection.RowNumber);
         Assert.Equal([$"DOB isn't a valid date: '{dob}'."], rejection.Reasons);
         Assert.Equal(dob, rejection.Row["DOB"]);
@@ -219,7 +219,7 @@ public class NpdDataFileReaderTests
         Assert.Empty(rows);
         Assert.Equal(
             ["AcademicYear '2023/2024' doesn't match the file's academic year, 2024/2025."],
-            Assert.Single(reader.RejectedRows).Reasons);
+            Assert.Single(reader.RejectedRows.Unwritten).Reasons);
     }
 
     [Fact]
@@ -233,7 +233,7 @@ public class NpdDataFileReaderTests
 
         Assert.Equal(["P2"], rows.Select(r => r.PupilMatchingRef));
         Assert.Equal(2, reader.RowsRead);
-        IngestRowRejection rejection = Assert.Single(reader.RejectedRows);
+        IngestRowRejection rejection = Assert.Single(reader.RejectedRows.Unwritten);
         Assert.Equal(1, rejection.RowNumber);
         Assert.Equal(["KS4_PUPILMATCHINGREF is missing.", "KS4_DOB isn't a valid date: 'bad'."], rejection.Reasons);
         Assert.Null(rejection.Row["KS4_PUPILMATCHINGREF"]);
@@ -249,7 +249,7 @@ public class NpdDataFileReaderTests
 
         Assert.Equal(["P2"], rows.Select(r => r.PupilMatchingRef));
         Assert.Equal(2, reader.RowsRead);
-        IngestRowRejection rejection = Assert.Single(reader.RejectedRows);
+        IngestRowRejection rejection = Assert.Single(reader.RejectedRows.Unwritten);
         Assert.Equal(1, rejection.RowNumber);
         Assert.Equal(["Surname has a NUL character, which can't be stored."], rejection.Reasons);
         Assert.Equal("Sm␀ith", rejection.Row["Surname"]);

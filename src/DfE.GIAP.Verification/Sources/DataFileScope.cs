@@ -106,7 +106,7 @@ public sealed record DataFileScope(
     {
         try
         {
-            using DataFileReader reader = await DataFileReader.OpenAsync(content, [keyColumn], cancellationToken);
+            using DataFileReader reader = await DataFileReader.OpenAsync(content, [keyColumn], cancellationToken: cancellationToken);
             int column = reader.GetColumn(keyColumn);
 
             await foreach (DataFileRow row in reader.ReadRowsAsync(cancellationToken))

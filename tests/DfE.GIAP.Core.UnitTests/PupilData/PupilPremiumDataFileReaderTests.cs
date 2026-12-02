@@ -74,7 +74,7 @@ public class PupilPremiumDataFileReaderTests
             Header + "\n" + Row("P1", adopted: "1") + "\n" + Row("P2", adopted: "0"));
 
         Assert.Equal(["P2"], rows.Select(r => r.PupilMatchingRef));
-        IngestRowRejection rejection = Assert.Single(reader.RejectedRows);
+        IngestRowRejection rejection = Assert.Single(reader.RejectedRows.Unwritten);
         Assert.Equal(1, rejection.RowNumber);
         Assert.Equal(["Adopted is 1; pupils adopted from care aren't loaded."], rejection.Reasons);
         Assert.Equal("P1", rejection.Row["PupilMatchingRef"]);
@@ -102,7 +102,7 @@ public class PupilPremiumDataFileReaderTests
                 "DOB isn't a valid date: '31/02/2015'.",
                 "Adopted is 1; pupils adopted from care aren't loaded."
             ],
-            Assert.Single(reader.RejectedRows).Reasons);
+            Assert.Single(reader.RejectedRows.Unwritten).Reasons);
     }
 
     [Fact]

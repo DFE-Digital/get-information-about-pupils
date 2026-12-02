@@ -3,6 +3,7 @@ using System.Text.Json;
 using DfE.GIAP.Core.Common.Infrastructure.Postgres;
 using DfE.GIAP.Core.Common.Infrastructure.Postgres.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Logging;
 
 namespace DfE.GIAP.Core.Ingest;
@@ -209,6 +210,20 @@ public class IngestFileProcessor(
         dbContext.IngestRuns.Add(run);
         await dbContext.SaveChangesAsync(cancellationToken);
 
+        // The rejected rows are written as they're found, and committed with the run's result, so a data file that
+        // fails leaves none
+        await using IDbContextTransaction transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+        IngestRejectedRows rejectedRows = new((rows, ct) => BinaryCopy.CopyAsync(
+            dbContext,
+            rows.Select(r => new IngestRejectedRow
+            {
+                RunId = run.Id,
+                RowNumber = r.RowNumber,
+                Data = JsonSerializer.Serialize(r.Row),
+                Reasons = [.. r.Reasons]
+            }),
+            cancellationToken: ct));
+
         try
         {
             IngestDataFileAttributes attributes = IngestDataFileName.Parse(dataFile.Name);
@@ -227,27 +242,15 @@ public class IngestFileProcessor(
             IngestDataFileResult result;
             await using (Stream content = await dataFile.OpenAsync(cancellationToken))
             {
-                result = await processor.ProcessAsync(new IngestDataFile(dataFile.Name, attributes, content), cancellationToken);
+                result = await processor.ProcessAsync(new IngestDataFile(dataFile.Name, attributes, content, rejectedRows), cancellationToken);
             }
 
-            if (result.RejectedRows.Count > 0)
-            {
-                await BinaryCopy.CopyAsync(
-                    dbContext,
-                    result.RejectedRows.Select(r => new IngestRejectedRow
-                    {
-                        RunId = run.Id,
-                        RowNumber = r.RowNumber,
-                        Data = JsonSerializer.Serialize(r.Row),
-                        Reasons = [.. r.Reasons]
-                    }),
-                    cancellationToken: cancellationToken);
-            }
+            await rejectedRows.WriteAsync(cancellationToken);
 
             run.RecordsRead = result.RecordsRead;
             run.RecordsWritten = result.RecordsWritten;
             run.RecordsRemoved = result.RecordsRemoved;
-            run.RecordsRejected = result.RejectedRows.Count;
+            run.RecordsRejected = rejectedRows.Count;
             run.Status = IngestRunStatus.Succeeded;
 
             logger.LogInformation(
@@ -261,6 +264,8 @@ public class IngestFileProcessor(
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
+            await transaction.RollbackAsync(CancellationToken.None);
+
             run.Status = IngestRunStatus.Failed;
             run.Error = ex.Message;
 
@@ -269,6 +274,11 @@ public class IngestFileProcessor(
 
         run.FinishedAt = timeProvider.GetUtcNow().UtcDateTime;
         await dbContext.SaveChangesAsync(cancellationToken);
+
+        if (run.Status == IngestRunStatus.Succeeded)
+        {
+            await transaction.CommitAsync(cancellationToken);
+        }
 
         return run;
     }
