@@ -42,14 +42,14 @@ Azure Search ran a simple query with `SearchMode.Any` over `Forename` and `Surna
 
 Facets are counted over every match, not only the page returned, and give the 10 most common values, as Azure Search did by default.
 
-In the Azure Search indexes, `ForenameLC`, `MiddlenamesLC` and `SurnameLC` hold each name split into lowercase words. In Postgres they're the stored generated `forename_parts`, `middle_name_parts` and `surname_parts` columns. These are built by `fn_split_names`, which the `AddNameSearchColumns` migration creates. Like the Teaching Record System's function of the same name, it:
+In the Azure Search indexes, `ForenameLC`, `MiddlenamesLC` and `SurnameLC` hold each name split into lowercase words. In Postgres they're the stored generated `forename_parts`, `middle_name_parts` and `surname_parts` columns. These are built by `fn_split_names`, which the `AddNameSearchColumns` migration creates. It:
 
 - turns curly quotes, backticks and acute accents into apostrophes,
 - lowercases the name,
 - splits it on runs of spaces and hyphens, and
 - drops repeated words, so `Smith-Jones` gives `smith` and `jones`, and `O’Brien` gives `o'brien`.
 
-Unlike TRS, it doesn't remove accents, because Azure's standard analyzer kept them. A name facet counts each learner once per word. A name filter matches a learner who has any of the filter's values among that name's words.
+It doesn't remove accents, because Azure's standard analyzer kept them. A name facet counts each learner once per word. A name filter matches a learner who has any of the filter's values among that name's words.
 
 Because the function is `IMMUTABLE` and its results are stored, changing it doesn't recompute the columns. A new version needs a new function name and a migration that switches the columns over to it.
 
