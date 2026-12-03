@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
+using NpgsqlTypes;
 
 #nullable disable
 
@@ -179,6 +180,18 @@ namespace DfE.GIAP.Core.Common.Infrastructure.Postgres.Migrations
                         .HasColumnType("text")
                         .HasColumnName("forename");
 
+                    b.PrimitiveCollection<string[]>("ForenameParts")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("text[]")
+                        .HasColumnName("forename_parts")
+                        .HasComputedColumnSql("fn_split_names(forename)", true);
+
+                    b.Property<NpgsqlTsVector>("NameSearchVector")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("tsvector")
+                        .HasColumnName("name_search_vector")
+                        .HasComputedColumnSql("to_tsvector('simple'::regconfig, coalesce(forename, '') || ' ' || coalesce(surname, ''))", true);
+
                     b.Property<string>("Sex")
                         .HasColumnType("text")
                         .HasColumnName("sex");
@@ -186,6 +199,12 @@ namespace DfE.GIAP.Core.Common.Infrastructure.Postgres.Migrations
                     b.Property<string>("Surname")
                         .HasColumnType("text")
                         .HasColumnName("surname");
+
+                    b.PrimitiveCollection<string[]>("SurnameParts")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("text[]")
+                        .HasColumnName("surname_parts")
+                        .HasComputedColumnSql("fn_split_names(surname)", true);
 
                     b.HasKey("Uln")
                         .HasName("pk_further_education_learners");
@@ -198,6 +217,11 @@ namespace DfE.GIAP.Core.Common.Infrastructure.Postgres.Migrations
 
                     NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Forename"), "gin");
                     NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("Forename"), new[] { "gin_trgm_ops" });
+
+                    b.HasIndex("NameSearchVector")
+                        .HasDatabaseName("ix_further_education_learners_name_search_vector");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("NameSearchVector"), "gin");
 
                     b.HasIndex("Surname")
                         .HasDatabaseName("ix_further_education_learners_surname");
@@ -431,13 +455,31 @@ namespace DfE.GIAP.Core.Common.Infrastructure.Postgres.Migrations
                         .HasColumnType("text")
                         .HasColumnName("forename");
 
+                    b.PrimitiveCollection<string[]>("ForenameParts")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("text[]")
+                        .HasColumnName("forename_parts")
+                        .HasComputedColumnSql("fn_split_names(forename)", true);
+
                     b.Property<int?>("LaCode")
                         .HasColumnType("integer")
                         .HasColumnName("la_code");
 
+                    b.PrimitiveCollection<string[]>("MiddleNameParts")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("text[]")
+                        .HasColumnName("middle_name_parts")
+                        .HasComputedColumnSql("fn_split_names(middle_names)", true);
+
                     b.Property<string>("MiddleNames")
                         .HasColumnType("text")
                         .HasColumnName("middle_names");
+
+                    b.Property<NpgsqlTsVector>("NameSearchVector")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("tsvector")
+                        .HasColumnName("name_search_vector")
+                        .HasComputedColumnSql("to_tsvector('simple'::regconfig, coalesce(forename, '') || ' ' || coalesce(surname, ''))", true);
 
                     b.Property<string>("Sex")
                         .HasColumnType("text")
@@ -446,6 +488,12 @@ namespace DfE.GIAP.Core.Common.Infrastructure.Postgres.Migrations
                     b.Property<string>("Surname")
                         .HasColumnType("text")
                         .HasColumnName("surname");
+
+                    b.PrimitiveCollection<string[]>("SurnameParts")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("text[]")
+                        .HasColumnName("surname_parts")
+                        .HasComputedColumnSql("fn_split_names(surname)", true);
 
                     b.Property<string>("Upn")
                         .HasColumnType("text")
@@ -472,6 +520,11 @@ namespace DfE.GIAP.Core.Common.Infrastructure.Postgres.Migrations
 
                     NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("MiddleNames"), "gin");
                     NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("MiddleNames"), new[] { "gin_trgm_ops" });
+
+                    b.HasIndex("NameSearchVector")
+                        .HasDatabaseName("ix_npd_pupils_name_search_vector");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("NameSearchVector"), "gin");
 
                     b.HasIndex("Surname")
                         .HasDatabaseName("ix_npd_pupils_surname");
@@ -585,13 +638,31 @@ namespace DfE.GIAP.Core.Common.Infrastructure.Postgres.Migrations
                         .HasColumnType("text")
                         .HasColumnName("forename");
 
+                    b.PrimitiveCollection<string[]>("ForenameParts")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("text[]")
+                        .HasColumnName("forename_parts")
+                        .HasComputedColumnSql("fn_split_names(forename)", true);
+
                     b.Property<int?>("LaCode")
                         .HasColumnType("integer")
                         .HasColumnName("la_code");
 
+                    b.PrimitiveCollection<string[]>("MiddleNameParts")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("text[]")
+                        .HasColumnName("middle_name_parts")
+                        .HasComputedColumnSql("fn_split_names(middle_names)", true);
+
                     b.Property<string>("MiddleNames")
                         .HasColumnType("text")
                         .HasColumnName("middle_names");
+
+                    b.Property<NpgsqlTsVector>("NameSearchVector")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("tsvector")
+                        .HasColumnName("name_search_vector")
+                        .HasComputedColumnSql("to_tsvector('simple'::regconfig, coalesce(forename, '') || ' ' || coalesce(surname, ''))", true);
 
                     b.Property<string>("Sex")
                         .HasColumnType("text")
@@ -604,6 +675,12 @@ namespace DfE.GIAP.Core.Common.Infrastructure.Postgres.Migrations
                     b.Property<string>("Surname")
                         .HasColumnType("text")
                         .HasColumnName("surname");
+
+                    b.PrimitiveCollection<string[]>("SurnameParts")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("text[]")
+                        .HasColumnName("surname_parts")
+                        .HasComputedColumnSql("fn_split_names(surname)", true);
 
                     b.Property<string>("Upn")
                         .HasColumnType("text")
@@ -630,6 +707,11 @@ namespace DfE.GIAP.Core.Common.Infrastructure.Postgres.Migrations
 
                     NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("MiddleNames"), "gin");
                     NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("MiddleNames"), new[] { "gin_trgm_ops" });
+
+                    b.HasIndex("NameSearchVector")
+                        .HasDatabaseName("ix_pupil_premium_pupils_name_search_vector");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("NameSearchVector"), "gin");
 
                     b.HasIndex("Surname")
                         .HasDatabaseName("ix_pupil_premium_pupils_surname");
