@@ -16,5 +16,6 @@ internal sealed class PupilPremiumPupilMapping : IEntityTypeConfiguration<PupilP
         builder.HasTrigramIndex(p => p.Forename);
         builder.HasTrigramIndex(p => p.MiddleNames);
         builder.HasIndex(p => p.Dob);
+        builder.HasNameSearchColumns();
     }
 }

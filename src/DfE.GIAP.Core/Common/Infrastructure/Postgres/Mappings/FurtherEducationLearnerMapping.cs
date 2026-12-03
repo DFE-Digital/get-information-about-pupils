@@ -13,5 +13,6 @@ internal sealed class FurtherEducationLearnerMapping : IEntityTypeConfiguration<
         builder.HasTrigramIndex(l => l.Surname);
         builder.HasTrigramIndex(l => l.Forename);
         builder.HasIndex(l => l.Dob);
+        builder.HasNameSearchColumns(hasMiddleNames: false);
     }
 }
