@@ -13,8 +13,8 @@ namespace DfE.GIAP.Core.Common.Infrastructure.Postgres.Migrations
         {
             // A name's distinct words in lower case, splitting on spaces and hyphens, like the Azure Search
             // ForenameLC, MiddlenamesLC and SurnameLC fields. Curly quotes, backticks and acute accents become
-            // apostrophes. Based on fn_split_names in the Teaching Record System. IMMUTABLE so generated columns can
-            // use it; stored values aren't recomputed if it changes, so a new version needs a new function name.
+            // apostrophes. IMMUTABLE so generated columns can use it; stored values aren't recomputed if it changes,
+            // so a new version needs a new function name.
             migrationBuilder.Sql("""
                 CREATE FUNCTION fn_split_names(name text) RETURNS text[] AS $$
                     SELECT coalesce(array_agg(DISTINCT part ORDER BY part), '{}')
