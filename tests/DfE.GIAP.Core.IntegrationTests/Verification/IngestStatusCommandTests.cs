@@ -57,7 +57,7 @@ public sealed class IngestStatusCommandTests(GiapPostgresFixture postgres) : IAs
     [Fact]
     public async Task RunAsync_ZipNotFoundYet_IsNotFound()
     {
-        StringWriter output = new();
+        using StringWriter output = new();
         int exitCode = await IngestStatusCommand.RunAsync("ks2/NPD_KS2_2025_U.zip", Configuration(), output);
 
         Assert.Equal(CompareCommand.CleanExitCode, exitCode);
