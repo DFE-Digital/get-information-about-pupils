@@ -85,6 +85,24 @@ kubectl exec -n <namespace> deploy/<worker deployment> -- \
 
 It exits with `0` if there are no differences that haven't been accepted, `1` if there are, and `2` if it couldn't run.
 
+### A zip's status in the new pipeline
+
+The verification workflow polls `ingest-status` after uploading a zip, until the new pipeline has finished with it:
+
+```sh
+kubectl exec -n <namespace> deploy/<worker deployment> -- \
+  dotnet /apps/verify/DfE.GIAP.Verification.dll ingest-status --file ks2/NPD_KS2_2025_U.zip
+```
+
+It writes the zip's row in `ingest_files` as JSON, with `status` one of `Pending`, `Processing`, `Succeeded` or
+`Failed`, or `NotFound` if the new pipeline hasn't found the zip yet:
+
+```json
+{"path":"ks2/NPD_KS2_2025_U.zip","status":"Succeeded","error":null,"attempts":1,"firstSeenAt":"2026-12-03T09:00:00Z","lastProcessedAt":"2026-12-03T09:01:00Z"}
+```
+
+It exits with `0` unless it couldn't run, when it exits with `2`.
+
 ## Configuration
 
 The tool reads the same configuration as the Worker, plus:

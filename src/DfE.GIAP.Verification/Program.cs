@@ -208,12 +208,37 @@ checkCollisionsCommand.SetAction(async (parseResult, cancellationToken) =>
     }
 });
 
+Option<string> ingestFileOption = new("--file")
+{
+    Description = "The zip, as its ingest file path, e.g. ks2/NPD_KS2_2025_U.zip.",
+    Required = true
+};
+
+Command ingestStatusCommand = new("ingest-status", "Write the new pipeline's status for a zip, from ingest_files, as JSON.")
+{
+    ingestFileOption
+};
+
+ingestStatusCommand.SetAction(async (parseResult, cancellationToken) =>
+{
+    try
+    {
+        return await IngestStatusCommand.RunAsync(parseResult.GetValue(ingestFileOption)!, builder.Configuration, Console.Out, cancellationToken);
+    }
+    catch (Exception ex) when (ex is not OperationCanceledException)
+    {
+        await Console.Error.WriteLineAsync(ex.ToString());
+        return CompareCommand.ErrorExitCode;
+    }
+});
+
 RootCommand rootCommand = new("Verifies the new data pipeline against the old one.")
 {
     compareCommand,
     anonymiseCommand,
     listSourcesCommand,
-    checkCollisionsCommand
+    checkCollisionsCommand,
+    ingestStatusCommand
 };
 
 return await rootCommand.Parse(args).InvokeAsync();
