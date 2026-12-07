@@ -46,7 +46,12 @@ public sealed class CreateAndListNewsArticleTests : IClassFixture<HostFixture>
 
         Assert.Equal("School update | 20/11/2026 | Published",
             document.QuerySelector("[data-testid='news-article-list'] option[value='news-123']")?.TextContent.Trim());
+        Assert.Equal("Please select a news article", document.QuerySelector("label[for='select-article-dropdown']")?.TextContent.Trim());
+        Assert.Equal("SelectedNewsId", document.QuerySelector("#select-article-dropdown")?.GetAttribute("name"));
         Assert.Equal("Select", document.QuerySelector("button[name='select']")?.TextContent.Trim());
+        Assert.EndsWith("/content", document.QuerySelector("button[name='select']")?.GetAttribute("formaction"));
+        Assert.Equal("Create new article", document.QuerySelector("a#create-new-article--button.govuk-button--secondary")?.TextContent.Trim());
+        Assert.EndsWith("/content/manage-news-articles/create", document.QuerySelector("#create-new-article--button")?.GetAttribute("href"));
         Assert.Null(document.QuerySelector("[data-testid='news-article-list'] option[value='missing']"));
     }
 

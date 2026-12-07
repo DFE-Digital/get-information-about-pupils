@@ -3,9 +3,6 @@
 
 @{
     ViewData["Title"] = "Content management";
-
-    var hasError = ViewData.ModelState.ContainsKey(nameof(Model.SelectedOption))
-                   && ViewData.ModelState[nameof(Model.SelectedOption)].Errors.Any();
 }
 
 <div class="govuk-width-container">
@@ -13,35 +10,16 @@
 
     <form asp-action="Index" method="post">
 
-        <div class="govuk-form-group @(hasError ? "govuk-form-group--error" : "")">
-
-            <label class="govuk-label" for="SelectedOption">
-                Select an option
-            </label>
-
-            <div id="SelectedOption-hint" class="govuk-hint">
-                Choose the type of content you want to manage
-            </div>
-
-            @if (hasError)
+        <govuk-select for="SelectedOption">
+            <govuk-select-label>Select an option</govuk-select-label>
+            <govuk-select-hint>Choose the type of content you want to manage</govuk-select-hint>
+            @foreach (ContentOptionViewModel option in Model.Options)
             {
-                <p id="SelectedOption-error" class="govuk-error-message">
-                    <span class="govuk-visually-hidden">Error:</span>
-                    @ViewData.ModelState[nameof(Model.SelectedOption)].Errors.First().ErrorMessage
-                </p>
+                <govuk-select-item value="@option.Value">@option.DisplayName</govuk-select-item>
             }
+        </govuk-select>
 
-            <select asp-for="SelectedOption"
-                    asp-items="@(new SelectList(Model.Options, "Value", "DisplayName"))"
-                    class="govuk-select @(hasError ? "govuk-select--error" : "")"
-                    id="SelectedOption"
-                    aria-describedby="SelectedOption-hint @(hasError ? "SelectedOption-error" : "")">
-            </select>
-
-            <button type="submit" class="govuk-button" data-module="govuk-button">
-                Select
-            </button>
-        </div>
+        <govuk-button type="submit">Select</govuk-button>
 
     </form>
 </div>
