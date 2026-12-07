@@ -232,13 +232,37 @@ ingestStatusCommand.SetAction(async (parseResult, cancellationToken) =>
     }
 });
 
+Option<bool> dryRunOption = new("--dry-run")
+{
+    Description = "Say what would be deleted, without deleting anything."
+};
+
+Command resetCommand = new("reset", "Delete what the new pipeline holds for the zips in the manifest, so they can be replayed. Only runs where Verification:AllowReset is true.")
+{
+    dryRunOption
+};
+
+resetCommand.SetAction(async (parseResult, cancellationToken) =>
+{
+    try
+    {
+        return await ResetCommand.RunAsync(parseResult.GetValue(dryRunOption), builder.Configuration, Console.Out, Console.Error, cancellationToken);
+    }
+    catch (Exception ex) when (ex is not OperationCanceledException)
+    {
+        await Console.Error.WriteLineAsync(ex.ToString());
+        return CompareCommand.ErrorExitCode;
+    }
+});
+
 RootCommand rootCommand = new("Verifies the new data pipeline against the old one.")
 {
     compareCommand,
     anonymiseCommand,
     listSourcesCommand,
     checkCollisionsCommand,
-    ingestStatusCommand
+    ingestStatusCommand,
+    resetCommand
 };
 
 return await rootCommand.Parse(args).InvokeAsync();

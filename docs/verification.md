@@ -103,6 +103,35 @@ It writes the zip's row in `ingest_files` as JSON, with `status` one of `Pending
 
 It exits with `0` unless it couldn't run, when it exits with `2`.
 
+### Resetting the new pipeline in test
+
+Before it replays the manifest's zips, the verification workflow deletes what the new pipeline holds for them, so a
+run starts from the same state every time, whatever junk or earlier runs left. A reset notebook does the same for the
+old pipeline.
+
+```sh
+kubectl exec -n <namespace> deploy/<worker deployment> -- \
+  dotnet /apps/verify/DfE.GIAP.Verification.dll reset --dry-run
+```
+
+It reads `files/manifest.json` and `files/collisions.json` from the `verification` container, and deletes:
+
+- every NPD pupil with a record in a dataset and academic year of the manifest's data files, or whose PMR is in
+  `collisions.json`, with all their records. Pupils who only have records in other datasets and years are kept.
+- every pupil premium pupil and FE learner, with their records, as the old pipeline wipes those on every run.
+- the manifest zips' `ingest_files`, `ingest_runs` and `ingest_rejected_rows`, then every copy of the zips in the
+  `ingest` container's `upload/`, `processed/` and `error/` folders.
+- everything in the `downloads` container.
+
+The datasets and years come from the names of the data files in the zips, not the zips' names. The database is reset in
+one transaction, before the blobs; if it fails part way, running it again finishes the job. It prints a table of what
+it deleted, or with `--dry-run`, what it would delete, without deleting anything.
+
+It refuses to run, exiting with `2`, unless `Verification:AllowReset` is `true`, which is only set in the test
+environment (`terraform/application/config/test.yml`). It also refuses if there's no `collisions.json` (run
+`check-collisions` first), or if the new pipeline is busy: a zip is waiting in an `upload/` folder, or is `Pending` or
+`Processing` in `ingest_files`.
+
 ## Configuration
 
 The tool reads the same configuration as the Worker, plus:
@@ -112,6 +141,7 @@ The tool reads the same configuration as the Worker, plus:
 | `RepositoryOptions:EndpointUri`, `RepositoryOptions:PrimaryKey` | The Cosmos DB account, as for the web app. The database and container names are in the tool's `appsettings.json`. |
 | `BlobStorageOptions` | The old downloads storage account, as for the web app. Locally, `Verification:LegacyDownloadsStorage` can be a connection string instead, e.g. for Azurite. |
 | `Verification:LegacyProcessingStorage` | A SAS URL with read and list permissions for the old pipeline's `giapdataprocessing` container. Locally, it can be a connection string. |
+| `Verification:AllowReset` | `true` to let `reset` run. Only set in the test environment. |
 
 The old storage accounts aren't managed by Terraform, so `Verification--LegacyProcessingStorage` is added to the `app`
 Key Vault by hand, in test and production only. It reaches the Worker pod on its next deploy.
