@@ -13,10 +13,7 @@
         <govuk-select for="SelectedOption">
             <govuk-select-label>Select an option</govuk-select-label>
             <govuk-select-hint>Choose the type of content you want to manage</govuk-select-hint>
-            @foreach (ContentOptionViewModel option in Model.Options)
-            {
-                <govuk-select-item value="@option.Value">@option.DisplayName</govuk-select-item>
-            }
+            <govuk-select-item value="ManageNews">Manage News</govuk-select-item>
         </govuk-select>
 
         <govuk-button type="submit">Select</govuk-button>
