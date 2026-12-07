@@ -68,6 +68,23 @@ public sealed class CreateAndListNewsArticleTests : IClassFixture<HostFixture>
         Assert.NotNull(document.QuerySelector("#create-new-article--button"));
     }
 
+    [Fact]
+    public async Task ManageNewsArticles_WithMultipleArticles_SelectsBoundArticle()
+    {
+        ManageNewsArticlesViewModel model = NewListModel(
+        [
+            new { Id = "news-123", Name = "First article" },
+            new { Id = "news-456", Name = "Second article" }
+        ]);
+        model.SelectedNewsId = "news-456";
+
+        IHtmlDocument document = await _hostFixture.RenderViewAsync(
+            "/Views/Content/ManageNewsArticles/ManageNewsArticles.cshtml", model);
+
+        Assert.Equal(2, document.QuerySelectorAll("#select-article-dropdown option").Length);
+        Assert.NotNull(document.QuerySelector("#select-article-dropdown option[value='news-456'][selected]"));
+    }
+
     private static ManageNewsArticlesViewModel NewListModel(object item) => NewListModel(new[] { item });
 
     private static ManageNewsArticlesViewModel NewListModel(IEnumerable<object> items) => new()
