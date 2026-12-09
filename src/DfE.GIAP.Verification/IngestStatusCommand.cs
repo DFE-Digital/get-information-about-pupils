@@ -9,8 +9,8 @@ using Microsoft.Extensions.DependencyInjection;
 namespace DfE.GIAP.Verification;
 
 /// <summary>
-/// Writes where the new pipeline is with a zip, from <c>ingest_files</c>, as JSON. The verification workflow polls it
-/// after uploading a zip, until the zip has <c>Succeeded</c> or <c>Failed</c>.
+/// Writes where the new pipeline is with a zip, from <c>ingest_files</c>, as JSON. It's polled after
+/// uploading a zip, until the zip has <c>Succeeded</c> or <c>Failed</c>.
 /// </summary>
 public static class IngestStatusCommand
 {

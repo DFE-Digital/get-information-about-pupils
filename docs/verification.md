@@ -7,6 +7,14 @@ can be fixed or explained and accepted.
 It's a console app shipped in the Docker image as `/apps/verify`. It's run in the Worker pod, which can already reach
 Postgres and has the configuration it needs.
 
+Verification is done by hand, in two places:
+
+1. [In test](#verifying-in-test), with anonymised copies of production's data files. The old pipeline is run over them
+   once; the new pipeline is then replayed over them after every fix, and compared with what the old one wrote. This
+   finds most differences early.
+2. [In production](#verifying-in-production), with the real files, against what the old pipeline really wrote. This
+   is the gate for the switch-over.
+
 ## What's compared
 
 What the new pipeline wrote is the "new" side and what the old pipeline wrote is the "old" side.
@@ -87,7 +95,7 @@ It exits with `0` if there are no differences that haven't been accepted, `1` if
 
 ### A zip's status in the new pipeline
 
-The verification workflow polls `ingest-status` after uploading a zip, until the new pipeline has finished with it:
+After uploading a zip, poll `ingest-status` until the new pipeline has finished with it:
 
 ```sh
 kubectl exec -n <namespace> deploy/<worker deployment> -- \
@@ -105,9 +113,9 @@ It exits with `0` unless it couldn't run, when it exits with `2`.
 
 ### Resetting the new pipeline in test
 
-Before it replays the manifest's zips, the verification workflow deletes what the new pipeline holds for them, so a
-run starts from the same state every time, whatever junk or earlier runs left. A reset notebook does the same for the
-old pipeline.
+Before the manifest's zips are replayed through the new pipeline, `reset` deletes what it holds for them, so a replay
+starts from the same state every time, whatever junk or earlier replays left. The old pipeline isn't reset: it's only
+run over the zips once (see [Verifying in test](#verifying-in-test)).
 
 ```sh
 kubectl exec -n <namespace> deploy/<worker deployment> -- \
@@ -156,7 +164,7 @@ The report is written to the `verification` container of the ingest storage acco
 - `summary.json`: the same, as JSON.
 - `details.csv`: every difference with its values, with `--detail`.
 
-The summary has no values, only keys, so it's safe to show in a GitHub workflow's job summary. `details.csv` has values,
+The summary has no values, only keys, so it's safe to share, e.g. on an issue. `details.csv` has values,
 which in production are personal data; it stays in the production storage account.
 
 ## Accepting differences
@@ -186,8 +194,8 @@ The comparisons are `pupil-noskill`, `pupil-premium`, `further-education`, `file
 
 ## Anonymising production files
 
-Most verification happens in the test environment, by replaying production's data files through both pipelines. Test
-can't have personal data, so the files are anonymised first with the tool's `anonymise` command. It reads the zips the
+Verification starts in the test environment, by running both pipelines over production's data files. Test can't have
+personal data, so the files are anonymised first with the tool's `anonymise` command. It reads the zips the
 old pipeline kept in its production `giapdataprocessing` container (`<folder>/raw/` and `<folder>/processed/`) and
 writes anonymised copies to the `files/` folder of the test environment's `verification` container, with the same zip
 and data file names.
@@ -246,8 +254,8 @@ the files with `--overwrite` if it ever changes.
 
 5. Anonymise them. A zip that's already in the `verification` container is skipped, unless `--overwrite` is given, so
    an interrupted run can be resumed by running it again. (If the SAS can't list the container, that's only found out
-   once the zip has been anonymised, and it's left as it is.) The manifest is written to `files/manifest.json` for the
-   verification workflow.
+   once the zip has been anonymised, and it's left as it is.) The manifest is written to `files/manifest.json`, which
+   `reset` reads.
 
    ```sh
    dotnet run --project src/DfE.GIAP.Verification -- anonymise --manifest <manifest> --key-vault s189p01-giap-pd-app-kv
@@ -255,8 +263,8 @@ the files with `--overwrite` if it ever changes.
 
 6. In the test environment's Worker pod, before the files are first replayed, find the fake keys that are already in
    test. Fake ULNs can't have a reserved range (see below), so a few will match the junk already in test. The keys are
-   written to `files/collisions.json`, and the verification workflow's reset deletes those pupils and learners from both
-   sides before the replay.
+   written to `files/collisions.json`, and `reset` deletes those pupils and learners from the new side before every
+   replay.
 
    ```sh
    kubectl exec -n <namespace> deploy/<worker deployment> -- dotnet /apps/verify/DfE.GIAP.Verification.dll check-collisions
@@ -332,3 +340,164 @@ Fake ULNs can't be in a reserved range. A ULN is 9 digits and a check digit, and
 from 1 to 9, so there's no range left with room for them all. They're permuted among all the valid ULNs instead, and
 the few that match learners already in test are found by `check-collisions`. UPNs don't need a reserved range: they
 aren't a key in either pipeline.
+
+## Verifying in test
+
+The old pipeline's output for a data file doesn't change, so it's run over the anonymised zips once, and what it wrote
+is kept as the baseline. Only the new pipeline is reset and replayed, after each fix. The old pipeline is never reset.
+
+In the commands below, `verify` is short for:
+
+```sh
+kubectl exec -n <namespace> deploy/<worker deployment> -- dotnet /apps/verify/DfE.GIAP.Verification.dll
+```
+
+### Before the first pass
+
+1. [Anonymise the zips](#anonymising-production-files), down to `check-collisions`.
+2. Take out of the comparison any zip the old pipeline's current version can't process, such as an NPD file from before
+   2024 with a gender column instead of a sex column (see [file ingestion](file-ingestion.md#reading-the-file)). Its
+   old side would only ever be "failed", which says nothing about the files to come. These zips are still run through
+   the new pipeline [locally](../scripts/ingest-test-data/README.md).
+3. Check the manifest has an FE pupil premium zip before any FE SEN zip. The old pipeline empties
+   `further-education-v2` before an FE pupil premium file, which removes the junk learners whose ULNs
+   `collisions.json` lists. If `collisions.json` lists any PMRs, differences for those pupils are junk, not the
+   pipeline's.
+4. Reset the new side:
+
+   ```sh
+   verify reset --dry-run
+   verify reset
+   ```
+
+### The first pass: both pipelines
+
+For each zip in the manifest, in order, one at a time:
+
+1. Copy it from `files/<target>` in the `verification` container to both pipelines' upload folders. For the target
+   `ks2/NPD_KS2_2025_U.zip`:
+
+   ```sh
+   # The new pipeline
+   az storage blob copy start --auth-mode login --account-name s189t01giaptsingestsa \
+     --source-container verification --source-blob files/ks2/NPD_KS2_2025_U.zip \
+     --destination-container ingest --destination-blob ks2/upload/NPD_KS2_2025_U.zip
+
+   # The old pipeline: download it, then upload it to giapdataprocessing in test's old processing storage account
+   az storage blob download --auth-mode login --account-name s189t01giaptsingestsa \
+     --container-name verification --name files/ks2/NPD_KS2_2025_U.zip --file NPD_KS2_2025_U.zip
+   az storage blob upload --auth-mode login --account-name <old processing account> \
+     --container-name giapdataprocessing --name ks2/upload/NPD_KS2_2025_U.zip --file NPD_KS2_2025_U.zip
+   ```
+
+   The old pipeline's folders for children looked after zips are `cla/ks2` and `cla/ks4`, not `cla-ks2` and `cla-ks4`.
+
+2. Wait for the new pipeline, until the status is `Succeeded` or `Failed`:
+
+   ```sh
+   verify ingest-status --file ks2/NPD_KS2_2025_U.zip
+   ```
+
+3. Wait for the old pipeline, in the test Data Factory's Monitor, until every pipeline run started since the upload has
+   finished. For census and pupil premium zips, the split pipelines that write the prepared downloads
+   (`giapCensusPupilSplit`, `giapPupilPremiumSplit`) only start once the main run has finished, so check again after
+   it has. Note the main run's ID.
+
+4. Compare, for every zip uploaded so far:
+
+   ```sh
+   verify compare --scope keys --detail \
+     --file ks2/NPD_KS2_2025_U.zip \
+     --legacy-run-id NPD_KS2_2025_U.txt=<run ID>
+   ```
+
+5. Record the zip, both sides' results, the run ID and the report's folder on the issue. For each difference: fix the
+   new pipeline, or [document and accept it](#accepting-differences). A fix doesn't have to go in before the next zip.
+
+Don't merge to `main` part way through a zip: that deploys to test, and restarts the Worker.
+
+### Later passes: the new pipeline only
+
+After a fix has been deployed to test:
+
+1. `verify reset`.
+2. Copy each zip to the `ingest` container only, in the manifest's order, waiting for each with `ingest-status` before
+   the next.
+3. Compare all of them at once, with the run IDs from the first pass:
+
+   ```sh
+   verify compare --scope keys --detail \
+     --file ks2/NPD_KS2_2025_U.zip --file ks2/NPD_KS2_2025_A.zip ... \
+     --legacy-run-id NPD_KS2_2025_U.txt=<run ID> ...
+   ```
+
+Test is clean when this reports no differences that haven't been accepted.
+
+A later pass compares less than the first:
+
+- Only the state after the last zip is compared, not the state after each one. Where a zip replaced an earlier one's
+  data (a more mature file for the same dataset and year, or a later pupil premium file), the old side has only the
+  later one's.
+- A prepared download the new pipeline doesn't write at all isn't reported. Under `--scope keys`, a file is only
+  compared if it has changed on either side since the first zip was uploaded, and after a reset that's only the files
+  the new pipeline has just written.
+
+### If the baseline is disturbed
+
+The baseline is no good once anything else has been through the old pipeline in test (e.g. someone uploads a pupil
+premium file, which replaces every pupil premium pupil), or once the anonymised zips have been regenerated. Run the
+first pass again for the datasets it affects. The old pipeline refuses a less mature file than the one it has stored,
+so to run a `U` → `A` → `F` sequence through it again, the stored data for that dataset and year has to be deleted
+from it by hand first.
+
+## Verifying in production
+
+> [!WARNING]
+> This can't be done yet. It needs the Worker and Postgres in production, and the copy of Cosmos DB's pupil data into
+> Postgres.
+
+Production's Cosmos DB holds what the old pipeline really wrote for the real files, so it's what Postgres has to match
+at the switch-over. Nothing is anonymised and neither side has junk, so there's less to explain away than in test.
+
+It's run by a named person, out of hours. Every `compare` has `--max-ru`, so the web app keeps the throughput it needs.
+`details.csv` has personal data, and stays in the production storage account.
+
+1. **After the copy from Cosmos DB, compare everything.**
+
+   ```sh
+   verify compare --scope full --max-ru <n>
+   ```
+
+2. **Replay the latest zip of each dataset through the new pipeline.** Postgres already holds the zip's data from the
+   copy, so processing it again should change nothing, and any difference is the new pipeline's.
+
+   - Choose, for each dataset, the last zip the old pipeline processed. Its output is the only one still in Cosmos DB;
+     an earlier file for the same dataset and year has been replaced. It was also processed by the old pipeline's
+     current version, or close to it.
+   - Copy it from the old pipeline's `giapdataprocessing` container to the `ingest` container, straight from one
+     storage account to the other, so the file is never downloaded. The old pipeline kept it as
+     `<folder>/processed/<zip>_processed_<time>`; give it back its original name, e.g. `ks2/upload/NPD_KS2_2026_F.zip`.
+     Pupil premium uploads were kept as `pupil-premium/raw/PP_Source_<time>.zip`; name one after its data file, e.g.
+     `pupil-premium/upload/NPD_pupil-premium_2627_F.zip`.
+
+     ```sh
+     az storage blob copy start --auth-mode login --account-name <ingest account> \
+       --destination-container ingest --destination-blob ks2/upload/NPD_KS2_2026_F.zip \
+       --source-uri "<the processed zip's URL, with a read SAS>"
+     ```
+
+   - Wait for it with `ingest-status`, then compare. The old pipeline's run ID isn't needed: its rejected rows are
+     found from when it processed the data file.
+
+     ```sh
+     verify compare --scope keys --detail --max-ru <n> --file ks2/NPD_KS2_2026_F.zip
+     ```
+
+   - In the prepared downloads, expect differences in the `MAT/` and `SAT/` files of older data files. Each side
+     wrote them from the trusts' schools at the time it processed the file, and those have changed since. The `LA/`
+     and `School/` files don't depend on them.
+
+3. **Compare after every new file.** Until the switch-over, each new zip goes to both pipelines, followed by a
+   `compare --scope keys` for it.
+
+Production is clean, and ready for the switch-over, when all three report no differences that haven't been accepted.

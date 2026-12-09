@@ -16,7 +16,7 @@ namespace DfE.GIAP.Verification;
 /// <summary>
 /// Finds the pupils and learners in the anonymised zips whose fake PMR or ULN is already in the test environment, on
 /// either side. Fake PMRs are in a reserved range, but fake ULNs can't be, so a few will match junk already in test.
-/// The verification workflow's reset deletes them, from <c>files/collisions.json</c>, before the zips are replayed.
+/// <c>reset</c> deletes them from the new side, from <c>files/collisions.json</c>, before the zips are replayed.
 /// </summary>
 /// <remarks>
 /// Run it in the test environment's Worker pod, once the zips have been anonymised and before they're first replayed:
