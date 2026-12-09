@@ -362,3 +362,7 @@ bin/konduit.sh
 
 # Maintenance page manifests
 maintenance_page/manifests/maintenance/deployment_maintenance.yml
+
+# Lock files are ignored so provider upgrades only happen deliberately.
+# To change one, regenerate it and force-add it with `git add -f`.
+.terraform.lock.hcl
