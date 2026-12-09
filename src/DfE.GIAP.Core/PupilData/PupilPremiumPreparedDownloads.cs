@@ -93,9 +93,15 @@ public sealed class PupilPremiumPreparedDownloads(PreparedDownloadWriter writer)
         return await writer.WriteAsync(GetAudiences(attributes), ReadRowsAsync(reader, cancellationToken), cancellationToken);
     }
 
-    // The old pipeline's file names, e.g. pp2425_201_1 for an LA's 2024/2025 unamended file; 2 is final
-    private static PreparedDownloadAudience[] GetAudiences(IngestDataFileAttributes attributes)
+    /// <summary>
+    /// The prepared downloads a data file is written to. The file names are the old pipeline's, e.g. <c>pp2425_201_1</c>
+    /// for an LA's 2024/2025 unamended file; 2 is final.
+    /// </summary>
+    /// <exception cref="ArgumentException">The data file is amended, which pupil premium files can't be.</exception>
+    public static IReadOnlyList<PreparedDownloadAudience> GetAudiences(IngestDataFileAttributes attributes)
     {
+        ArgumentNullException.ThrowIfNull(attributes);
+
         string year = attributes.AcademicYear[2..4] + attributes.AcademicYear[7..9];
 
         string maturity = attributes.IngestVersion switch

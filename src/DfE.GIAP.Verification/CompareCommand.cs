@@ -183,7 +183,7 @@ public static class CompareCommand
                         new BlobContainerClient(ingestStorageConnectionString, PreparedDownloadPublisher.ContainerName),
                         CreateLegacyDownloadsContainer(configuration),
                         checkOptions);
-                    await check.CompareAsync(scope?.FirstSeenAt, report, cancellationToken);
+                    await check.CompareAsync(scope, report, cancellationToken);
                 }
 
                 isClean = report.IsClean;
