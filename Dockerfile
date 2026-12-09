@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/dotnet/sdk:10.0.302-alpine3.23@sha256:d8ee39817ca03a3757288e83c37ed73cc969a286c603b827c7cbe33add1c2d1c AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0.405-alpine3.24@sha256:044eb0d119adb0b9f8a2a9ad039742d61aa70ff17a8e9d67648464250da0193e AS build
 WORKDIR /source
 
 RUN apk add --no-cache gcompat
@@ -19,7 +19,7 @@ RUN --mount=type=secret,id=nuget_config,target=/source/nuget.config,required=tru
     dotnet ef migrations bundle --project src/DfE.GIAP.Core/DfE.GIAP.Core.csproj \
     --configuration Release --context GiapDbContext --output /efbundle
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine3.23@sha256:1201dde897ab436b7c6b386f6dbd4f9a3ca0245f9c5a8aac8f8bcdccb4c7d484
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine3.24@sha256:9dd98219c969bce690111b002347724bbcb903c4604ec3bd09b452ed640b816a
 ARG GIT_SHA
 
 COPY --from=build /publish/ /apps/web/
