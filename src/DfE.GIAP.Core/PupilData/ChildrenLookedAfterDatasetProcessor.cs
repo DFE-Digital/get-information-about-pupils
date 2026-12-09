@@ -23,6 +23,19 @@ public sealed class ChildrenLookedAfterDatasetProcessor(PreparedDownloadWriter w
     public IReadOnlyCollection<IngestDataset> Datasets { get; } =
         [IngestDataset.ChildrenLookedAfterKs2, IngestDataset.ChildrenLookedAfterKs4];
 
+    /// <summary>
+    /// The prepared downloads a data file is written to. The file names are the old pipeline's, e.g.
+    /// <c>ks4_2025_cla</c> for 2024/2025.
+    /// </summary>
+    /// <param name="header">The data file's columns, which are the files' columns.</param>
+    public static PreparedDownloadAudience GetAudience(IngestDataFileAttributes attributes, IReadOnlyList<string> header)
+    {
+        ArgumentNullException.ThrowIfNull(attributes);
+
+        string keyStage = attributes.Dataset == IngestDataset.ChildrenLookedAfterKs2 ? "ks2" : "ks4";
+        return new("LA", "LA", $"{keyStage}_{attributes.AcademicYear[5..]}_cla", header);
+    }
+
     public async Task<IngestDataFileResult> ProcessAsync(IngestDataFile file, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(file);
@@ -30,10 +43,7 @@ public sealed class ChildrenLookedAfterDatasetProcessor(PreparedDownloadWriter w
         using DataFileReader reader = await DataFileReader.OpenAsync(file.Content, _requiredColumns, file.RejectedRows, cancellationToken);
         int la = reader.GetColumn(LaColumn);
 
-        // The old pipeline's file names, e.g. ks4_2025_cla for 2024/2025
-        string keyStage = file.Attributes.Dataset == IngestDataset.ChildrenLookedAfterKs2 ? "ks2" : "ks4";
-        PreparedDownloadAudience[] audiences =
-            [new("LA", "LA", $"{keyStage}_{file.Attributes.AcademicYear[5..]}_cla", [.. reader.Header])];
+        PreparedDownloadAudience[] audiences = [GetAudience(file.Attributes, [.. reader.Header])];
 
         int rowsWithoutLa = 0;
 

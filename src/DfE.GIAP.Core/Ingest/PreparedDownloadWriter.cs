@@ -27,7 +27,38 @@ public sealed record PreparedDownloadAudience(
     string FolderName,
     string FileName,
     IReadOnlyList<string> Header,
-    int? GroupTypeCode = null);
+    int? GroupTypeCode = null)
+{
+    /// <summary>
+    /// Whether a blob is one of this audience's files, for any organisation, e.g. <c>LA/201/pp2425_201_1.csv</c> for
+    /// <c>LA</c> and <c>pp2425_*_1</c>.
+    /// </summary>
+    public bool IsFile(string blobName)
+    {
+        ArgumentNullException.ThrowIfNull(blobName);
+
+        string[] segments = blobName.Split('/');
+        if (segments.Length != 3 || segments[0] != FolderName || segments[1].Length == 0 || !segments[2].EndsWith(".csv", StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        string name = segments[2][..^".csv".Length];
+        int star = FileName.IndexOf('*', StringComparison.Ordinal);
+        if (star < 0)
+        {
+            return name == FileName;
+        }
+
+        // What the * stands for is an LA, LAEstab or group UID, which has no _; so pp2425_*_1 isn't pp2425_201_AP_1
+        string prefix = FileName[..star];
+        string suffix = FileName[(star + 1)..];
+        return name.Length > prefix.Length + suffix.Length
+            && name.StartsWith(prefix, StringComparison.Ordinal)
+            && name.EndsWith(suffix, StringComparison.Ordinal)
+            && !name[prefix.Length..^suffix.Length].Contains('_', StringComparison.Ordinal);
+    }
+}
 
 /// <param name="Audience">The index of the row's <see cref="PreparedDownloadAudience"/>.</param>
 /// <param name="Key">The organisation whose file the row is written to, e.g. the LA. A row with no key isn't written.</param>

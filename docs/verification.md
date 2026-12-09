@@ -71,6 +71,14 @@ processed, according to its `reference` document. If neither finds it, the data 
 Each file is compared by path: whether it's on each side, its BOM, encoding and line endings, its header, and its rows
 as a multiset.
 
+With `--scope keys`, a file is compared if either:
+
+- it has one of the names the zips' data files are written to, e.g. `LA/<LA>/pp2425_<LA>_1.csv` for
+  `NPD_pupil-premium_2425_U.txt`, whenever either side wrote it. So a file only the old pipeline wrote is still found
+  when the new pipeline has been replayed since.
+- it has changed on either side since the first zip was uploaded. This finds files whose names aren't known, such as a
+  kind of file only the old pipeline writes.
+
 ## Running it
 
 ```sh
@@ -80,7 +88,7 @@ kubectl exec -n <namespace> deploy/<worker deployment> -- \
 
 | Option | |
 | --- | --- |
-| `--scope keys` | Only compare what's in the zips given with `--file`: the pupils and learners in their data files (including rows that were rejected), their data files, and prepared downloads changed since the first of them was uploaded. Use this in test, where there's other data. |
+| `--scope keys` | Only compare what's in the zips given with `--file`: the pupils and learners in their data files (including rows that were rejected), their data files, and their prepared downloads (see [Prepared downloads](#prepared-downloads)). Use this in test, where there's other data. |
 | `--scope full` | Compare everything on both sides. |
 | `--file <path>` | A zip, as its path in `ingest_files`, e.g. `ks2/NPD_KS2_2025_U.zip`. Can be repeated. |
 | `--legacy-run-id <data file name>=<run ID>` | The old pipeline's Data Factory run ID for a data file, to find its rejected rows. Can be repeated. |
@@ -433,14 +441,9 @@ After a fix has been deployed to test:
 
 Test is clean when this reports no differences that haven't been accepted.
 
-A later pass compares less than the first:
-
-- Only the state after the last zip is compared, not the state after each one. Where a zip replaced an earlier one's
-  data (a more mature file for the same dataset and year, or a later pupil premium file), the old side has only the
-  later one's.
-- A prepared download the new pipeline doesn't write at all isn't reported. Under `--scope keys`, a file is only
-  compared if it has changed on either side since the first zip was uploaded, and after a reset that's only the files
-  the new pipeline has just written.
+A later pass only compares the state after the last zip, not the state after each one. Where a zip replaced an earlier
+one's data (a more mature file for the same dataset and year, or a later pupil premium file), the old side has only the
+later one's.
 
 ### If the baseline is disturbed
 
