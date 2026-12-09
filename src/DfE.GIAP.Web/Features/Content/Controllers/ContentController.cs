@@ -10,15 +10,7 @@ public class ContentController : Controller
 {
     public IActionResult Index()
     {
-        ContentIndexViewModel model = new()
-        {
-            Options = new List<ContentOptionViewModel>
-            {
-                new() { Value = ContentManagementOption.ManageNews, DisplayName = "Manage News" },
-            }
-        };
-
-        return View(model);
+        return View(new ContentIndexViewModel());
     }
 
 
@@ -27,10 +19,6 @@ public class ContentController : Controller
     {
         if (!ModelState.IsValid)
         {
-            model.Options = new List<ContentOptionViewModel>
-            {
-                new() { Value = ContentManagementOption.ManageNews, DisplayName = "Manage News" },
-            };
             return View(model);
         }
 

@@ -10,24 +10,25 @@
     <h1 class="govuk-heading-xl">Manage news articles</h1>
 
     <form method="post">
-        <div class="govuk-form-group">
+        @if (Model.NewsArticleList.Any())
+        {
+            <govuk-select for="SelectedNewsId" id="select-article-dropdown" select-attributes="@(new Dictionary<string, string> { ["data-testid"] = "news-article-list" })">
+                <govuk-select-label>Please select a news article</govuk-select-label>
+                @foreach (SelectListItem article in Model.NewsArticleList)
+                {
+                    <govuk-select-item value="@article.Value">@article.Text</govuk-select-item>
+                }
+            </govuk-select>
 
-            @if (Model.NewsArticleList.Any())
-            {
-                <label for="select-article-dropdown" class="govuk-label">Please select a news article</label>
-                <select id="select-article-dropdown" data-testid="news-article-list" asp-for="@Model.SelectedNewsId" class="govuk-select" asp-items="@Model.NewsArticleList">
-                </select>
+            <govuk-button asp-controller="ManageNewsArticles" asp-action="SelectNewsArticle" id="select-document--button" value="Select" name="select">Select</govuk-button>
+        }
+        else
+        {
+            <p class="govuk-body">No news articles available</p>
+        }
 
-                <button asp-controller="ManageNewsArticles" asp-action="SelectNewsArticle" id="select-document--button" value="Select" name="select" class="govuk-button">Select</button>
-            }
-            else
-            {
-                <p class="govuk-body">No news articles available</p>
-            }
-
-            <p class="govuk-body">
-                <a asp-controller="ManageNewsArticles" asp-action="CreateNewsArticle" id="create-new-article--button" value="Create" name="create" class="govuk-button govuk-button--secondary">Create new article</a>
-            </p>
-        </div>
+        <p class="govuk-body">
+            <govuk-button-link asp-controller="ManageNewsArticles" asp-action="CreateNewsArticle" id="create-new-article--button" class="govuk-button--secondary">Create new article</govuk-button-link>
+        </p>
     </form>
 </div>

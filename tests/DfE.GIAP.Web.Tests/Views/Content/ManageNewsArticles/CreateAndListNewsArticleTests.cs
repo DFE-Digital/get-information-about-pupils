@@ -46,7 +46,12 @@ public sealed class CreateAndListNewsArticleTests : IClassFixture<HostFixture>
 
         Assert.Equal("School update | 20/11/2026 | Published",
             document.QuerySelector("[data-testid='news-article-list'] option[value='news-123']")?.TextContent.Trim());
+        Assert.Equal("Please select a news article", document.QuerySelector("label[for='select-article-dropdown']")?.TextContent.Trim());
+        Assert.Equal("SelectedNewsId", document.QuerySelector("#select-article-dropdown")?.GetAttribute("name"));
         Assert.Equal("Select", document.QuerySelector("button[name='select']")?.TextContent.Trim());
+        Assert.EndsWith("/content", document.QuerySelector("button[name='select']")?.GetAttribute("formaction"));
+        Assert.Equal("Create new article", document.QuerySelector("a#create-new-article--button.govuk-button--secondary")?.TextContent.Trim());
+        Assert.EndsWith("/content/manage-news-articles/create", document.QuerySelector("#create-new-article--button")?.GetAttribute("href"));
         Assert.Null(document.QuerySelector("[data-testid='news-article-list'] option[value='missing']"));
     }
 
@@ -61,6 +66,23 @@ public sealed class CreateAndListNewsArticleTests : IClassFixture<HostFixture>
         Assert.Contains("No news articles available", document.Body?.TextContent);
         Assert.Null(document.QuerySelector("[data-testid='news-article-list']"));
         Assert.NotNull(document.QuerySelector("#create-new-article--button"));
+    }
+
+    [Fact]
+    public async Task ManageNewsArticles_WithMultipleArticles_SelectsBoundArticle()
+    {
+        ManageNewsArticlesViewModel model = NewListModel(
+        [
+            new { Id = "news-123", Name = "First article" },
+            new { Id = "news-456", Name = "Second article" }
+        ]);
+        model.SelectedNewsId = "news-456";
+
+        IHtmlDocument document = await _hostFixture.RenderViewAsync(
+            "/Views/Content/ManageNewsArticles/ManageNewsArticles.cshtml", model);
+
+        Assert.Equal(2, document.QuerySelectorAll("#select-article-dropdown option").Length);
+        Assert.NotNull(document.QuerySelector("#select-article-dropdown option[value='news-456'][selected]"));
     }
 
     private static ManageNewsArticlesViewModel NewListModel(object item) => NewListModel(new[] { item });

@@ -20,17 +20,12 @@ public class ContentControllerTests
         ViewResult viewResult = Assert.IsType<ViewResult>(result);
         ContentIndexViewModel model = Assert.IsType<ContentIndexViewModel>(viewResult.Model);
 
-        Assert.NotNull(model.Options);
-        Assert.Single(model.Options);
-
-        ContentOptionViewModel option = model.Options[0];
-        Assert.Equal(ContentManagementOption.ManageNews, option.Value);
-        Assert.Equal("Manage News", option.DisplayName);
+        Assert.Equal(ContentManagementOption.ManageNews, model.SelectedOption);
     }
 
 
     [Fact]
-    public void Index_Post_InvalidModelState_Returns_ViewWithOptionsReset()
+    public void Index_Post_InvalidModelState_Returns_ViewWithSubmittedModel()
     {
         ContentController controller = new ContentController();
         controller.ModelState.AddModelError("Test", "Error");
@@ -42,12 +37,7 @@ public class ContentControllerTests
         ViewResult viewResult = Assert.IsType<ViewResult>(result);
         ContentIndexViewModel model = Assert.IsType<ContentIndexViewModel>(viewResult.Model);
 
-        Assert.NotNull(model.Options);
-        Assert.Single(model.Options);
-
-        ContentOptionViewModel option = model.Options[0];
-        Assert.Equal(ContentManagementOption.ManageNews, option.Value);
-        Assert.Equal("Manage News", option.DisplayName);
+        Assert.Same(inputModel, model);
     }
 
     [Fact]
