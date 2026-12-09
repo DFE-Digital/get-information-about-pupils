@@ -18,8 +18,8 @@ using Microsoft.Extensions.DependencyInjection;
 namespace DfE.GIAP.Verification;
 
 /// <summary>
-/// Deletes what the new pipeline holds for the zips in the manifest, so the verification workflow can replay them
-/// from a clean slate. The old pipeline is reset to match by the <c>giapVerificationReset</c> notebook.
+/// Deletes what the new pipeline holds for the zips in the manifest, so they can be replayed from a clean slate.
+/// The old pipeline isn't reset: it's only run over the zips once.
 /// </summary>
 /// <remarks>
 /// It deletes:
