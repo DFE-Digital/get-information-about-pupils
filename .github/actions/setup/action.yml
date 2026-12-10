@@ -15,7 +15,7 @@ runs:
     - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # Pinned at v4.0.0
 
     - name: Setup .NET SDK from global.json
-      uses: actions/setup-dotnet@v5
+      uses: actions/setup-dotnet@v6
 
     # Restored before the NuGet restore rather than after it, so that a warm cache
     # actually saves the downloads.
