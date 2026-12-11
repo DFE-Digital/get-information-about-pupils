@@ -49,7 +49,7 @@ runs:
     # coverage job fails if no report reaches it at all.
     - name: Upload coverage report
       if: always()
-      uses: actions/upload-artifact@v6
+      uses: actions/upload-artifact@v7
       with:
         name: coverage-${{ inputs.project }}
         path: coverage/${{ inputs.project }}.cobertura.xml
@@ -57,7 +57,7 @@ runs:
 
     - name: Upload test results
       if: always()
-      uses: actions/upload-artifact@v6
+      uses: actions/upload-artifact@v7
       with:
         name: test-results-${{ inputs.project }}
         path: test-results/${{ inputs.project }}.trx

@@ -29,7 +29,7 @@ jobs:
       packages: read  # Required to access the DfE-Digital NuGet feed.
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - uses: ./.github/actions/setup
         with:
@@ -57,7 +57,7 @@ jobs:
         project: [Core.UnitTests, Verification.Tests, Web.Tests]
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - uses: ./.github/actions/setup
         with:
@@ -79,7 +79,7 @@ jobs:
       packages: read  # Required to access the DfE-Digital NuGet feed.
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - uses: ./.github/actions/setup
         with:
@@ -106,16 +106,16 @@ jobs:
       contents: read  # Required to check out the code.
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Setup .NET SDK from global.json
-        uses: actions/setup-dotnet@v5
+        uses: actions/setup-dotnet@v6
 
       - name: Restore dotnet tools
         run: dotnet tool restore
 
       - name: Download coverage reports
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           pattern: coverage-*
           merge-multiple: true
@@ -150,7 +150,7 @@ jobs:
         run: cat merged-coverage/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload merged coverage report
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: merged-coverage-report
           path: merged-coverage
@@ -169,15 +169,15 @@ jobs:
       checks: write   # Required to publish the test results as a check run.
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           pattern: test-results-*
           merge-multiple: true
           path: test-results
 
-      - uses: dorny/test-reporter@v3
+      - uses: dorny/test-reporter@cfe4f467e06cc05e761e95598cef167f4cdde525   # Pinned at v3.3.1
         with:
           name: Test results
           path: test-results/*.trx
@@ -198,7 +198,7 @@ jobs:
       packages: read  # Required to access the DfE-Digital NuGet feed.
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0  # Sonar needs the full history to attribute issues to new code.
 
