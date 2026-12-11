@@ -1,4 +1,5 @@
 using DfE.GIAP.Core.Common;
+using DfE.GIAP.Core.Common.DataSources;
 using DfE.GIAP.Core.Common.Infrastructure.Postgres;
 using DfE.GIAP.Core.Downloads;
 using DfE.GIAP.Core.NewsArticles;
@@ -82,6 +83,11 @@ if (builder.Environment.IsLocal() || builder.Environment.IsK8s())
         .AddDatabaseDeveloperPageExceptionFilter();
 
     healthCheckBuilder.AddNpgSql(postgresConnectionString);
+}
+else if (DataSourcesOptions.FromConfiguration(configuration).Search == SearchDataSource.Postgres)
+{
+    throw new InvalidOperationException(
+        $"{DataSourcesOptions.SectionName}:{nameof(DataSourcesOptions.Search)} is {SearchDataSource.Postgres}, but there's no Postgres database in this environment.");
 }
 
 if (builder.Environment.IsLocal())

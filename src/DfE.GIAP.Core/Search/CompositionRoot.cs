@@ -1,6 +1,7 @@
 ﻿using Dfe.Data.Common.Infrastructure.CognitiveSearch;
 using Dfe.Data.Common.Infrastructure.CognitiveSearch.Filtering.FilterExpressions;
 using Dfe.Data.Common.Infrastructure.CognitiveSearch.Filtering.FilterExpressions.Factories;
+using DfE.GIAP.Core.Common.DataSources;
 using DfE.GIAP.Core.Search.Application.Models.Search;
 using DfE.GIAP.Core.Search.Application.Models.Search.Facets;
 using DfE.GIAP.Core.Search.Application.Options.Search;
@@ -14,30 +15,35 @@ using AzureFacetResult = Azure.Search.Documents.Models.FacetResult;
 
 namespace DfE.GIAP.Core.Search;
 
-/// <summary>
-/// Provides extension methods to register search-related services and dependencies
-/// for the Further Education domain into the application's dependency injection container.
-/// </summary>
 public static class CompositionRoot
 {
     /// <summary>
-    /// Registers all search dependencies required for Further Education search functionality.
+    /// Registers the search use cases, backed by Azure Search or Postgres as <c>DataSources:Search</c> says.
+    /// Postgres needs the <c>GiapDbContext</c> registered too.
     /// </summary>
-    /// <param name="services">The service collection to register dependencies into.</param>
-    /// <param name="configuration">The application configuration instance.</param>
-    /// <returns>The updated service collection.</returns>
     public static IServiceCollection AddSearchCore(this IServiceCollection services, IConfiguration configuration)
     {
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(configuration);
 
+        // The web app builds requests from the index options whichever source answers them.
         services
             .AddSearchOptions(configuration);
 
+        services.AddSingleton<IMapper<SearchCriteriaOptions, SearchCriteria>, SearchCriteriaOptionsToSearchCriteriaMapper>();
+
+        return DataSourcesOptions.FromConfiguration(configuration).Search switch
+        {
+            SearchDataSource.AzureSearch => services.AddAzureSearch(configuration),
+            SearchDataSource.Postgres => services.AddPostgresSearch(),
+            SearchDataSource source => throw new InvalidOperationException($"Unknown search data source '{source}'.")
+        };
+    }
+
+    private static IServiceCollection AddAzureSearch(this IServiceCollection services, IConfiguration configuration)
+    {
         services
             .AddTransient<ISearchOptionsBuilder, SearchOptionsBuilder>();
-
-        services.AddSingleton<IMapper<SearchCriteriaOptions, SearchCriteria>, SearchCriteriaOptionsToSearchCriteriaMapper>();
 
         // Register shared cognitive search and filter services.
         services.AddAzureSearchServices(configuration);
