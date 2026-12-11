@@ -213,7 +213,7 @@ jobs:
           path: merged-coverage
 
       - name: SonarQube Cloud scan
-        uses: DFE-Digital/github-actions/sonarscan-dotnet@fb860bd4a4ec0741de4858926f9379f50d542ff8
+        uses: DFE-Digital/github-actions/sonarscan-dotnet@627d6b123893ac291a37cf4e7cb4c897217d0af1
         with:
           sonarcloud-project-key: DFE-Digital_get-information-about-pupils
           sonarcloud-token: ${{ secrets.SONAR_TOKEN }}
