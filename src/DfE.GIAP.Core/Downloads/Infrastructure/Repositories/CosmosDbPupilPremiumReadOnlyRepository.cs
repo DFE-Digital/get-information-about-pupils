@@ -34,8 +34,7 @@ public class CosmosDbPupilPremiumReadOnlyRepository : IPupilPremiumReadOnlyRepos
             if (!pupilIds.Any())
                 return [];
 
-            IEnumerable<string> formattedIds = pupilIds.Select(id => $"'{id}'");
-            string query = $"SELECT * FROM c WHERE c.UPN IN ({string.Join(",", formattedIds)})";
+            string query = $"SELECT * FROM c WHERE c.UPN IN ({CosmosStringLiterals.Join(pupilIds)})";
             IEnumerable<PupilPremiumPupilDto> queryResult = await _cosmosDbQueryHandler.ReadItemsAsync<PupilPremiumPupilDto>(ContainerKey, query);
 
             IEnumerable<PupilPremiumPupil> mappedResponse = queryResult.Select(_dtoToEntityMapper.Map);
