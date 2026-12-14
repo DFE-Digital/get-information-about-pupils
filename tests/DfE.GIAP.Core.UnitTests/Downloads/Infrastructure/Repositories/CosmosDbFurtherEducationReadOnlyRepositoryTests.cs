@@ -151,4 +151,29 @@ public sealed class CosmosDbFurtherEducationReadOnlyRepositoryTests
            (mapper) => mapper.Map(It.IsAny<FurtherEducationPupilDto>()),
            Times.Exactly(furtherEducationPupilStub.Count));
     }
+
+    [Theory]
+    [InlineData("x') OR true OR c.UPN IN ('y", "\"x\\u0027) OR true OR c.UPN IN (\\u0027y\"")]
+    [InlineData("x\") OR true OR c.UPN IN (\"y", "\"x\\u0022) OR true OR c.UPN IN (\\u0022y\"")]
+    public async Task GetPupilsByIdsAsync_KeepsEachIdInsideItsOwnStringLiteral(string maliciousId, string expectedLiteral)
+    {
+        // Arrange
+        string? capturedQuery = null;
+        Mock<ICosmosDbQueryHandler> mockQueryHandler = CosmosDbQueryHandlerTestDoubles.Default();
+        mockQueryHandler
+            .Setup(t => t.ReadItemsAsync<FurtherEducationPupilDto>(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .Callback<string, string, CancellationToken>((_, query, _) => capturedQuery = query)
+            .ReturnsAsync([]);
+
+        CosmosDbFurtherEducationReadOnlyRepository sut = new(
+            logger: _mockLogger,
+            cosmosDbQueryHandler: mockQueryHandler.Object,
+            dtoToEntityMapper: MapperTestDoubles.Default<FurtherEducationPupilDto, FurtherEducationPupil>().Object);
+
+        // Act
+        await sut.GetPupilsByIdsAsync(["A123456789012", maliciousId]);
+
+        // Assert
+        Assert.Equal($"SELECT * FROM c WHERE c.ULN IN (\"A123456789012\",{expectedLiteral})", capturedQuery);
+    }
 }

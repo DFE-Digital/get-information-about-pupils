@@ -34,10 +34,8 @@ public class CosmosDbNationalPupilReadOnlyRepository : INationalPupilReadOnlyRep
             if (!pupilIds.Any())
                 return [];
 
-            IEnumerable<string> formattedIds = pupilIds.Select(id => $"'{id}'");
-
             string query = $"SELECT * FROM c " +
-                 $"WHERE c.UPN IN ({string.Join(",", formattedIds)}) " +
+                 $"WHERE c.UPN IN ({CosmosStringLiterals.Join(pupilIds)}) " +
                  $"ORDER BY c.UPN ASC";
             IEnumerable<NationalPupilDto> queryResult = await _cosmosDbQueryHandler.ReadItemsAsync<NationalPupilDto>(ContainerKey, query);
 

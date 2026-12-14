@@ -34,8 +34,7 @@ public class CosmosDbFurtherEducationReadOnlyRepository : IFurtherEducationReadO
             if (!pupilIds.Any())
                 return [];
 
-            IEnumerable<string> formattedIds = pupilIds.Select(id => $"'{id}'");
-            string query = $"SELECT * FROM c WHERE c.ULN IN ({string.Join(",", formattedIds)})";
+            string query = $"SELECT * FROM c WHERE c.ULN IN ({CosmosStringLiterals.Join(pupilIds)})";
             IEnumerable<FurtherEducationPupilDto> queryResult = await _cosmosDbQueryHandler.ReadItemsAsync<FurtherEducationPupilDto>(ContainerKey, query);
 
             IEnumerable<FurtherEducationPupil> mappedResponse = queryResult.Select(_dtoToEntityMapper.Map);
