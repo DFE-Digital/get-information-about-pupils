@@ -17,9 +17,9 @@
         We do this to help make sure the site is meeting the needs of its users and to help us make improvements to the site and to government digital services.
     </p>
 
-    <div class="govuk-inset-text">
+    <govuk-inset-text>
         We do not allow Microsoft to use or share the data about how you use this site.
-    </div>
+    </govuk-inset-text>
 
     <p class="govuk-body">
         Microsoft Azure Application Insights stores information about:
@@ -33,32 +33,28 @@
         Microsoft Azure Application Insights sets the following cookies
     </p>
 
-    <table class="govuk-table">
-        <thead class="govuk-table__head">
-            <tr class="govuk-table__row">
-                <th scope="col" class="govuk-table__header">Name</th>
-                <th scope="col" class="govuk-table__header">Purpose</th>
-                <th scope="col" class="govuk-table__header">Expires</th>
-            </tr>
-        </thead>
-        <tbody class="govuk-table__body">
-            <tr class="govuk-table__row">
-                <th scope="row" class="govuk-table__header">ai_user</th>
-                <td class="govuk-table__cell">These help us count how many people visit GIAP by tracking if you’ve visited before</td>
-                <td class="govuk-table__cell">28 Days</td>
-            </tr>
-            <tr class="govuk-table__row">
-                <th scope="row" class="govuk-table__header">ai_session</th>
-                <td class="govuk-table__cell">These help us understand your activity while visiting the GIAP service</td>
-                <td class="govuk-table__cell">24 Hours</td>
-            </tr>
-            <tr class="govuk-table__row">
-                <th scope="row" class="govuk-table__header">GiapWebsitUse</th>
-                <td class="govuk-table__cell">Remembers your website use cookie preference</td>
-                <td class="govuk-table__cell">28 Days</td>
-            </tr>
-        </tbody>
-    </table>
+    <govuk-table first-cell-is-header="true">
+        <govuk-table-head>
+            <govuk-table-head-cell>Name</govuk-table-head-cell>
+            <govuk-table-head-cell>Purpose</govuk-table-head-cell>
+            <govuk-table-head-cell>Expires</govuk-table-head-cell>
+        </govuk-table-head>
+        <govuk-table-row>
+            <govuk-table-cell>ai_user</govuk-table-cell>
+            <govuk-table-cell>These help us count how many people visit GIAP by tracking if you’ve visited before</govuk-table-cell>
+            <govuk-table-cell>28 Days</govuk-table-cell>
+        </govuk-table-row>
+        <govuk-table-row>
+            <govuk-table-cell>ai_session</govuk-table-cell>
+            <govuk-table-cell>These help us understand your activity while visiting the GIAP service</govuk-table-cell>
+            <govuk-table-cell>24 Hours</govuk-table-cell>
+        </govuk-table-row>
+        <govuk-table-row>
+            <govuk-table-cell>GiapWebsitUse</govuk-table-cell>
+            <govuk-table-cell>Remembers your website use cookie preference</govuk-table-cell>
+            <govuk-table-cell>28 Days</govuk-table-cell>
+        </govuk-table-row>
+    </govuk-table>
 </div>
 <br />
 
@@ -86,52 +82,48 @@
         Microsoft sets the following cookies:
     </p>
 
-    <table class="govuk-table">
-        <thead class="govuk-table__head">
-            <tr class="govuk-table__row">
-                <th scope="col" class="govuk-table__header">Name</th>
-                <th scope="col" class="govuk-table__header">Purpose</th>
-                <th scope="col" class="govuk-table__header">Expires</th>
-            </tr>
-        </thead>
-        <tbody class="govuk-table__body">
-            <tr class="govuk-table__row">
-                <th scope="row" class="govuk-table__header">_clck</th>
-                <td class="govuk-table__cell">Persists the Clarity User ID and preferences, unique to that site is attributed to the same user ID.</td>
-                <td class="govuk-table__cell">1 year</td>
-            </tr>
-            <tr class="govuk-table__row">
-                <th scope="row" class="govuk-table__header">_clsk</th>
-                <td class="govuk-table__cell">Connects multiple page views by a user into a single Clarity session recording.</td>
-                <td class="govuk-table__cell">1 day</td>
-            </tr>
-            <tr class="govuk-table__row">
-                <th scope="row" class="govuk-table__header">CLID</th>
-                <td class="govuk-table__cell">Identifies the first-time Clarity saw this user on any site using Clarity.</td>
-                <td class="govuk-table__cell">1 year</td>
-            </tr>
-            <tr class="govuk-table__row">
-                <th scope="row" class="govuk-table__header">ANONCHK</th>
-                <td class="govuk-table__cell">Indicates whether MUID is transferred to ANID, a cookie used for advertising. Clarity doesn't use ANID and so this is always set to 0.</td>
-                <td class="govuk-table__cell">10 minutes</td>
-            </tr>
-            <tr class="govuk-table__row">
-                <th scope="row" class="govuk-table__header">MR</th>
-                <td class="govuk-table__cell">Indicates whether to refresh MUID.</td>
-                <td class="govuk-table__cell">7 days</td>
-            </tr>
-            <tr class="govuk-table__row">
-                <th scope="row" class="govuk-table__header">MUID</th>
-                <td class="govuk-table__cell">Identifies unique web browsers visiting Microsoft sites. These cookies are used for advertising, site analytics, and other operational purposes.</td>
-                <td class="govuk-table__cell">1 year</td>
-            </tr>
-            <tr class="govuk-table__row">
-                <th scope="row" class="govuk-table__header">SM</th>
-                <td class="govuk-table__cell">Used in synchronizing the MUID across Microsoft domains.</td>
-                <td class="govuk-table__cell">End of session</td>
-            </tr>
-        </tbody>
-    </table>
+    <govuk-table first-cell-is-header="true">
+        <govuk-table-head>
+            <govuk-table-head-cell>Name</govuk-table-head-cell>
+            <govuk-table-head-cell>Purpose</govuk-table-head-cell>
+            <govuk-table-head-cell>Expires</govuk-table-head-cell>
+        </govuk-table-head>
+        <govuk-table-row>
+            <govuk-table-cell>_clck</govuk-table-cell>
+            <govuk-table-cell>Persists the Clarity User ID and preferences, unique to that site is attributed to the same user ID.</govuk-table-cell>
+            <govuk-table-cell>1 year</govuk-table-cell>
+        </govuk-table-row>
+        <govuk-table-row>
+            <govuk-table-cell>_clsk</govuk-table-cell>
+            <govuk-table-cell>Connects multiple page views by a user into a single Clarity session recording.</govuk-table-cell>
+            <govuk-table-cell>1 day</govuk-table-cell>
+        </govuk-table-row>
+        <govuk-table-row>
+            <govuk-table-cell>CLID</govuk-table-cell>
+            <govuk-table-cell>Identifies the first-time Clarity saw this user on any site using Clarity.</govuk-table-cell>
+            <govuk-table-cell>1 year</govuk-table-cell>
+        </govuk-table-row>
+        <govuk-table-row>
+            <govuk-table-cell>ANONCHK</govuk-table-cell>
+            <govuk-table-cell>Indicates whether MUID is transferred to ANID, a cookie used for advertising. Clarity doesn't use ANID and so this is always set to 0.</govuk-table-cell>
+            <govuk-table-cell>10 minutes</govuk-table-cell>
+        </govuk-table-row>
+        <govuk-table-row>
+            <govuk-table-cell>MR</govuk-table-cell>
+            <govuk-table-cell>Indicates whether to refresh MUID.</govuk-table-cell>
+            <govuk-table-cell>7 days</govuk-table-cell>
+        </govuk-table-row>
+        <govuk-table-row>
+            <govuk-table-cell>MUID</govuk-table-cell>
+            <govuk-table-cell>Identifies unique web browsers visiting Microsoft sites. These cookies are used for advertising, site analytics, and other operational purposes.</govuk-table-cell>
+            <govuk-table-cell>1 year</govuk-table-cell>
+        </govuk-table-row>
+        <govuk-table-row>
+            <govuk-table-cell>SM</govuk-table-cell>
+            <govuk-table-cell>Used in synchronizing the MUID across Microsoft domains.</govuk-table-cell>
+            <govuk-table-cell>End of session</govuk-table-cell>
+        </govuk-table-row>
+    </govuk-table>
 </div>
 <br />
 
@@ -159,27 +151,23 @@
         Google Analytics sets the following cookies:
     </p>
 
-    <table class="govuk-table">
-        <thead class="govuk-table__head">
-            <tr class="govuk-table__row">
-                <th scope="col" class="govuk-table__header">Name</th>
-                <th scope="col" class="govuk-table__header">Purpose</th>
-                <th scope="col" class="govuk-table__header">Expires</th>
-            </tr>
-        </thead>
-        <tbody class="govuk-table__body">
-            <tr class="govuk-table__row">
-                <th scope="row" class="govuk-table__header">_ga</th>
-                <td class="govuk-table__cell">This helps us count how many people visit GOV.UK by tracking if you've visited before</td>
-                <td class="govuk-table__cell">2 years</td>
-            </tr>
-            <tr class="govuk-table__row">
-                <th scope="row" class="govuk-table__header">_gat</th>
-                <td class="govuk-table__cell">Used to manage the rate at which page view requests are made</td>
-                <td class="govuk-table__cell">10 minutes</td>
-            </tr>
-        </tbody>
-    </table>
+    <govuk-table first-cell-is-header="true">
+        <govuk-table-head>
+            <govuk-table-head-cell>Name</govuk-table-head-cell>
+            <govuk-table-head-cell>Purpose</govuk-table-head-cell>
+            <govuk-table-head-cell>Expires</govuk-table-head-cell>
+        </govuk-table-head>
+        <govuk-table-row>
+            <govuk-table-cell>_ga</govuk-table-cell>
+            <govuk-table-cell>This helps us count how many people visit GOV.UK by tracking if you've visited before</govuk-table-cell>
+            <govuk-table-cell>2 years</govuk-table-cell>
+        </govuk-table-row>
+        <govuk-table-row>
+            <govuk-table-cell>_gat</govuk-table-cell>
+            <govuk-table-cell>Used to manage the rate at which page view requests are made</govuk-table-cell>
+            <govuk-table-cell>10 minutes</govuk-table-cell>
+        </govuk-table-row>
+    </govuk-table>
     <p class="govuk-body">
         You can <a class="govuk-link" href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer">opt out of Google Analytics cookies</a>.
     </p>
@@ -189,64 +177,52 @@
 <div>
     <h3 class="govuk-heading-m">Marketing and communications</h3>
     <p class="govuk-body">These cookies may be set by third party websites linked to our service.</p>
-    <table class="govuk-table">
-        <thead class="govuk-table__head">
-            <tr class="govuk-table__row">
-                <th scope="col" class="govuk-table__header">Name</th>
-                <th scope="col" class="govuk-table__header">Purpose</th>
-                <th scope="col" class="govuk-table__header">Expires</th>
-            </tr>
-        </thead>
-        <tbody class="govuk-table__body">
-            <tr class="govuk-table__row">
-                <th scope="row" class="govuk-table__header">GiapComms</th>
-                <td class="govuk-table__cell">Remembers your communications and marketing cookie preference</td>
-                <td class="govuk-table__cell">28 Days</td>
-            </tr>
-        </tbody>
-    </table>
+    <govuk-table first-cell-is-header="true">
+        <govuk-table-head>
+            <govuk-table-head-cell>Name</govuk-table-head-cell>
+            <govuk-table-head-cell>Purpose</govuk-table-head-cell>
+            <govuk-table-head-cell>Expires</govuk-table-head-cell>
+        </govuk-table-head>
+        <govuk-table-row>
+            <govuk-table-cell>GiapComms</govuk-table-cell>
+            <govuk-table-cell>Remembers your communications and marketing cookie preference</govuk-table-cell>
+            <govuk-table-cell>28 Days</govuk-table-cell>
+        </govuk-table-row>
+    </govuk-table>
 </div>
 <br />
 
 <div>
     <h3 class="govuk-heading-m">Remember your settings</h3>
-    <table class="govuk-table">
-        <thead class="govuk-table__head">
-            <tr class="govuk-table__row">
-                <th scope="col" class="govuk-table__header">Name</th>
-                <th scope="col" class="govuk-table__header">Purpose</th>
-                <th scope="col" class="govuk-table__header">Expires</th>
-            </tr>
-        </thead>
-        <tbody class="govuk-table__body">
-            <tr class="govuk-table__row">
-                <th scope="row" class="govuk-table__header">GiapCookieBannerSeen</th>
-                <td class="govuk-table__cell">Remembers that you dismissed the cookie banner so it does not show again until the cookie expires</td>
-                <td class="govuk-table__cell">28 Days</td>
-            </tr>
-        </tbody>
-    </table>
+    <govuk-table first-cell-is-header="true">
+        <govuk-table-head>
+            <govuk-table-head-cell>Name</govuk-table-head-cell>
+            <govuk-table-head-cell>Purpose</govuk-table-head-cell>
+            <govuk-table-head-cell>Expires</govuk-table-head-cell>
+        </govuk-table-head>
+        <govuk-table-row>
+            <govuk-table-cell>GiapCookieBannerSeen</govuk-table-cell>
+            <govuk-table-cell>Remembers that you dismissed the cookie banner so it does not show again until the cookie expires</govuk-table-cell>
+            <govuk-table-cell>28 Days</govuk-table-cell>
+        </govuk-table-row>
+    </govuk-table>
 </div>
 <br />
 
 <div>
     <h3 class="govuk-heading-m">Strictly necessary</h3>
-    <table class="govuk-table">
-        <thead class="govuk-table__head">
-            <tr class="govuk-table__row">
-                <th scope="col" class="govuk-table__header">Name</th>
-                <th scope="col" class="govuk-table__header">Purpose</th>
-                <th scope="col" class="govuk-table__header">Expires</th>
-            </tr>
-        </thead>
-        <tbody class="govuk-table__body">
-            <tr class="govuk-table__row">
-                <th scope="row" class="govuk-table__header">connect.sid</th>
-                <td class="govuk-table__cell">Remembers the choices you make while active on the GIAP service</td>
-                <td class="govuk-table__cell">Expires if you are inactive on the service for more than 30 minutes</td>
-            </tr>
-        </tbody>
-    </table>
+    <govuk-table first-cell-is-header="true">
+        <govuk-table-head>
+            <govuk-table-head-cell>Name</govuk-table-head-cell>
+            <govuk-table-head-cell>Purpose</govuk-table-head-cell>
+            <govuk-table-head-cell>Expires</govuk-table-head-cell>
+        </govuk-table-head>
+        <govuk-table-row>
+            <govuk-table-cell>connect.sid</govuk-table-cell>
+            <govuk-table-cell>Remembers the choices you make while active on the GIAP service</govuk-table-cell>
+            <govuk-table-cell>Expires if you are inactive on the service for more than 30 minutes</govuk-table-cell>
+        </govuk-table-row>
+    </govuk-table>
 </div>
 <br />
 
@@ -254,135 +230,29 @@
     <div class="govuk-grid-row">
         <div class="govuk-grid-column-two-thirds">
             <h2 class="govuk-heading-l">Change your cookie settings</h2>
-            <form asp-controller="Cookies" asp-action="CookiePreferences" method="POST">
-                @Html.AntiForgeryToken();
-                <div class="govuk-form-group">
-                    <fieldset class="govuk-fieldset">
-                        <legend class="govuk-fieldset__legend govuk-fieldset__legend--s">
+            <form asp-controller="Cookies" asp-action="CookiePreferences" method="post">
+                @Html.AntiForgeryToken()
+                <govuk-radios asp-for="CookieUse.CookieWebsiteUse" name="CookieWebsiteUse" class="govuk-radios--inline">
+                    <govuk-radios-fieldset>
+                        <govuk-radios-fieldset-legend class="govuk-fieldset__legend--s">
                             Do you want to accept analytics cookies?
-                        </legend>
-                        <div class="govuk-radios" data-module="govuk-radios">
-                            <div class="govuk-radios govuk-radios--inline" data-module="govuk-radios">
-                                <div class="govuk-radios__item">
-                                    @if (Model.CookieUse.IsCookieWebsiteUse)
-                                    {
-                                        <input class="govuk-radios__input"
-                                               asp-for="CookieUse.CookieWebsiteUse"
-                                               name="cookieWebsiteUse"
-                                               type="radio"
-                                               value="true"
-                                               checked />
-                                        <label class="govuk-label govuk-radios__label" id="cookie-preferences--website-use-on--label" for="cookie-preferences--website-use-on--radio-button">
-                                            On
-                                        </label>
-                                    }
-                                    else
-                                    {
-                                        <input class="govuk-radios__input"
-                                               asp-for="CookieUse.CookieWebsiteUse"
-                                               name="cookieWebsiteUse"
-                                               type="radio"
-                                               value="true" />
-                                        <label class="govuk-label govuk-radios__label" id="cookie-preferences--website-use-on--label" for="cookie-preferences--website-use-on--radio-button">
-                                            On
-                                        </label>
-                                    }
-                                </div>
-                                <div class="govuk-radios__item">
-                                    @if (!Model.CookieUse.IsCookieWebsiteUse)
-                                    {
-                                        <input class="govuk-radios__input"
-                                               asp-for="CookieUse.CookieWebsiteUse"
-                                               name="cookieWebsiteUse"
-                                               type="radio"
-                                               value="false"
-                                               checked />
-                                        <label id="cookie-preferences--website-use-off--label" class="govuk-label govuk-radios__label" for="cookie-preferences--website-use-off--radio-button">
-                                            Off
-                                        </label>
-                                    }
-                                    else
-                                    {
-                                        <input class="govuk-radios__input"
-                                               asp-for="CookieUse.CookieWebsiteUse"
-                                               name="cookieWebsiteUse"
-                                               type="radio"
-                                               value="false" />
-                                        <label id="cookie-preferences--website-use-off--label" class="govuk-label govuk-radios__label" for="cookie-preferences--website-use-off--radio-button">
-                                            Off
-                                        </label>
-                                    }
-                                </div>
-                            </div>
-                        </div>
-                    </fieldset>
-                </div>
+                        </govuk-radios-fieldset-legend>
+                    </govuk-radios-fieldset>
+                    <govuk-radios-item value="true" checked="@Model.CookieUse.IsCookieWebsiteUse">On</govuk-radios-item>
+                    <govuk-radios-item value="false" checked="@(!Model.CookieUse.IsCookieWebsiteUse)">Off</govuk-radios-item>
+                </govuk-radios>
 
-                <div class="govuk-form-group">
-                    <fieldset class="govuk-fieldset">
-                        <legend class="govuk-fieldset__legend govuk-fieldset__legend--s">
+                <govuk-radios asp-for="CookieUse.CookieComms" name="CookieComms" class="govuk-radios--inline">
+                    <govuk-radios-fieldset>
+                        <govuk-radios-fieldset-legend class="govuk-fieldset__legend--s">
                             Do you want to accept communications and marketing cookies?
-                        </legend>
-                        <div class="govuk-radios" data-module="govuk-radios">
-                            <div class="govuk-radios govuk-radios--inline" data-module="govuk-radios">
-                                <div class="govuk-radios__item">
-                                    @if (Model.CookieUse.IsCookieComms)
-                                    {
-                                        <input class="govuk-radios__input"
-                                               asp-for="CookieUse.CookieComms"
-                                               name="cookieComms"
-                                               value="true"
-                                               type="radio"
-                                               checked />
-                                        <label class="govuk-label govuk-radios__label" id="cookie-preferences--comms-on--label" for="cookie-preferences--comms-on--radio-button">
-                                            On
-                                        </label>
-                                    }
-                                    else
-                                    {
-                                        <input class="govuk-radios__input"
-                                               asp-for="CookieUse.CookieComms"
-                                               name="cookieComms"
-                                               value="true"
-                                               type="radio" />
-                                        <label class="govuk-label govuk-radios__label" id="cookie-preferences--comms-on--label" for="cookie-preferences--comms-on--radio-button">
-                                            On
-                                        </label>
-                                    }
-                                </div>
-                                <div class="govuk-radios__item">
-                                    @if (!Model.CookieUse.IsCookieComms)
-                                    {
-                                        <input class="govuk-radios__input"
-                                               asp-for="CookieUse.CookieComms"
-                                               name="cookieComms"
-                                               value="false"
-                                               type="radio"
-                                               checked />
-                                        <label class="govuk-label govuk-radios__label" id="cookie-preferences--comms-off--label" for="cookie-preferences--comms-off--radio-button">
-                                            Off
-                                        </label>
-                                    }
-                                    else
-                                    {
-                                        <input class="govuk-radios__input"
-                                               asp-for="CookieUse.CookieComms"
-                                               name="cookieComms"
-                                               value="false"
-                                               type="radio" />
-                                        <label class="govuk-label govuk-radios__label" id="cookie-preferences--comms-off--label" for="cookie-preferences--comms-off--radio-button">
-                                            Off
-                                        </label>
-                                    }
-                                </div>
-                            </div>
-                        </div>
-                    </fieldset>
-                </div>
+                        </govuk-radios-fieldset-legend>
+                    </govuk-radios-fieldset>
+                    <govuk-radios-item value="true" checked="@Model.CookieUse.IsCookieComms">On</govuk-radios-item>
+                    <govuk-radios-item value="false" checked="@(!Model.CookieUse.IsCookieComms)">Off</govuk-radios-item>
+                </govuk-radios>
 
-                <button type="submit" class="govuk-button" data-module="govuk-button">
-                    Save cookie settings
-                </button>
+                <govuk-button type="submit">Save cookie settings</govuk-button>
             </form>
         </div>
     </div>
