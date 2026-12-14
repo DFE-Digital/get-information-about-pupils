@@ -214,7 +214,8 @@ public class FELearnerNumberController : Controller
                     SelectedPupils: selectedPupils,
                     SelectedDatasets: selectedDatasets,
                     DownloadType: PupilDownloadType.FurtherEducation,
-                    FileFormat: FileFormat.Csv);
+                    FileFormat: FileFormat.Csv,
+                    AuthorisationContext: new HttpClaimsAuthorisationContext(User));
 
                 DownloadPupilDataResponse response = await _downloadPupilDataUseCase.HandleRequestAsync(request);
 

@@ -1461,6 +1461,36 @@ public sealed class NationalPupilDatabaseLearnerNumberSearchControllerTests : IC
         Assert.Equal(Messages.Search.Errors.SelectFileType, sut.TempData["ErrorDetails"]);
     }
 
+    [Fact]
+    public async Task DownloadSelectedNationalPupilDatabaseData_passes_the_users_authorisation_context_to_the_download()
+    {
+        string[] upns = _paginatedResultsFake.GetUpns().FormatLearnerNumbers();
+
+        LearnerDownloadViewModel inputDownloadModel = new()
+        {
+            SelectedPupils = string.Join(',', upns),
+            SelectedPupilsCount = upns.Length,
+            SelectedDownloadOptions = ["KS2"],
+            DownloadFileType = DownloadFileType.CSV
+        };
+
+        Mock<IUseCase<DownloadPupilDataRequest, DownloadPupilDataResponse>> mockDownloadPupilDataUseCase = new();
+        NationalPupilDatabaseLearnerNumberSearchController sut = GetController(mockDownloadPupilDataUseCase: mockDownloadPupilDataUseCase);
+        mockDownloadPupilDataUseCase
+            .Setup(useCase => useCase.HandleRequestAsync(It.IsAny<DownloadPupilDataRequest>()))
+            .ReturnsAsync(new DownloadPupilDataResponse());
+        sut.TempData = new TempDataDictionaryFactory(Substitute.For<ITempDataProvider>()).GetTempData(new DefaultHttpContext());
+
+        // act
+        await sut.DownloadSelectedNationalPupilDatabaseData(inputDownloadModel);
+
+        // assert
+        mockDownloadPupilDataUseCase.Verify(useCase => useCase.HandleRequestAsync(It.Is<DownloadPupilDataRequest>(request =>
+            request.AuthorisationContext is HttpClaimsAuthorisationContext &&
+            request.SelectedDatasets.SequenceEqual(new[] { Core.Downloads.Application.Enums.Dataset.KS2 }))),
+            Times.Once);
+    }
+
     private static void AssertAbstractValues(NationalPupilDatabaseLearnerNumberSearchController controller, LearnerNumberSearchViewModel model)
     {
         Assert.Equal(controller.PageHeading, model.PageHeading);
@@ -1470,7 +1500,9 @@ public sealed class NationalPupilDatabaseLearnerNumberSearchControllerTests : IC
         Assert.Equal(controller.FullTextLearnerSearchAction, model.FullTextLearnerSearchAction);
     }
 
-    private NationalPupilDatabaseLearnerNumberSearchController GetController(int commonTransferFileUPNLimit = 4000)
+    private NationalPupilDatabaseLearnerNumberSearchController GetController(
+        int commonTransferFileUPNLimit = 4000,
+        Mock<IUseCase<DownloadPupilDataRequest, DownloadPupilDataResponse>>? mockDownloadPupilDataUseCase = null)
     {
         ClaimsPrincipal user = UserClaimsPrincipalFake.GetUserClaimsPrincipal();
 
@@ -1494,7 +1526,7 @@ public sealed class NationalPupilDatabaseLearnerNumberSearchControllerTests : IC
         mockGetAvailableDatasetsForPupilsUseCase.Setup(repo => repo.HandleRequestAsync(It.IsAny<GetAvailableDatasetsForPupilsRequest>()))
             .ReturnsAsync(availableDatasetResponse);
 
-        Mock<IUseCase<DownloadPupilDataRequest, DownloadPupilDataResponse>> mockDownloadPupilDataUseCase = new();
+        mockDownloadPupilDataUseCase ??= new();
         mockDownloadPupilDataUseCase.Setup(repo => repo.HandleRequestAsync(It.IsAny<DownloadPupilDataRequest>()))
             .ReturnsAsync(It.IsAny<DownloadPupilDataResponse>);
         Mock<IEventLogger> mockEventLogger = new();

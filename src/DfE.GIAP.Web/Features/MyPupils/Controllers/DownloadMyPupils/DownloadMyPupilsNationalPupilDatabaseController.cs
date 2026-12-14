@@ -120,7 +120,8 @@ public class DownloadMyPupilsNationalPupilDatabaseController : Controller
                SelectedPupils: selectedPupils,
                SelectedDatasets: selectedDatasets,
                DownloadType: PupilDownloadType.NPD,
-               FileFormat: model.DownloadFileType == DownloadFileType.CSV ? FileFormat.Csv : FileFormat.Tab);
+               FileFormat: model.DownloadFileType == DownloadFileType.CSV ? FileFormat.Csv : FileFormat.Tab,
+               AuthorisationContext: new HttpClaimsAuthorisationContext(User));
 
             DownloadPupilDataResponse response = await _downloadUseCase.HandleRequestAsync(request);
 
