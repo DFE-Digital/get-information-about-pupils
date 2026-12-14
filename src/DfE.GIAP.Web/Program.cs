@@ -84,10 +84,10 @@ if (builder.Environment.IsLocal() || builder.Environment.IsK8s())
 
     healthCheckBuilder.AddNpgSql(postgresConnectionString);
 }
-else if (DataSourcesOptions.FromConfiguration(configuration).Search == SearchDataSource.Postgres)
+else if (DataSourcesOptions.FromConfiguration(configuration).UsesPostgres)
 {
     throw new InvalidOperationException(
-        $"{DataSourcesOptions.SectionName}:{nameof(DataSourcesOptions.Search)} is {SearchDataSource.Postgres}, but there's no Postgres database in this environment.");
+        $"A {DataSourcesOptions.SectionName} setting is Postgres, but there's no Postgres database in this environment.");
 }
 
 if (builder.Environment.IsLocal())
