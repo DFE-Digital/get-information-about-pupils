@@ -1,4 +1,5 @@
-﻿using DfE.GIAP.Core.Downloads.Application.Enums;
+﻿using DfE.GIAP.Core.Common.DataSources;
+using DfE.GIAP.Core.Downloads.Application.Enums;
 using DfE.GIAP.Core.Downloads.Application.Models;
 using DfE.GIAP.Core.Downloads.Application.Repositories;
 using DfE.GIAP.Core.Downloads.Application.UseCases.DownloadPupilCtf;
@@ -28,12 +29,17 @@ namespace DfE.GIAP.Core.Downloads;
 
 public static class CompositionRoot
 {
+    /// <summary>
+    /// Registers the downloads use cases, reading pupil data from Cosmos DB or Postgres as <c>DataSources:PupilData</c>
+    /// says. Postgres needs the <c>GiapDbContext</c> registered too.
+    /// </summary>
     public static IServiceCollection AddDownloadDependencies(this IServiceCollection services, IConfiguration configuration)
     {
         ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(configuration);
         return services
             .RegisteApplicationDependencies(configuration)
-            .RegisteInfrastructureDependencies();
+            .RegisteInfrastructureDependencies(DataSourcesOptions.FromConfiguration(configuration).PupilData);
     }
 
     // Application
@@ -134,19 +140,31 @@ public static class CompositionRoot
     }
 
     // Infrastructure
-    private static IServiceCollection RegisteInfrastructureDependencies(this IServiceCollection services)
+    private static IServiceCollection RegisteInfrastructureDependencies(this IServiceCollection services, PupilDataSource pupilDataSource)
     {
         return services
-            .RegisterInfrastructureRepositories()
+            .RegisterInfrastructureRepositories(pupilDataSource)
             .RegisterInfrastructureMappers()
             .RegisterInfrastructureFileExports();
     }
 
-    private static IServiceCollection RegisterInfrastructureRepositories(this IServiceCollection services)
+    private static IServiceCollection RegisterInfrastructureRepositories(this IServiceCollection services, PupilDataSource pupilDataSource)
     {
-        services.AddScoped<IFurtherEducationReadOnlyRepository, CosmosDbFurtherEducationReadOnlyRepository>();
-        services.AddScoped<INationalPupilReadOnlyRepository, CosmosDbNationalPupilReadOnlyRepository>();
-        services.AddScoped<IPupilPremiumReadOnlyRepository, CosmosDbPupilPremiumReadOnlyRepository>();
+        switch (pupilDataSource)
+        {
+            case PupilDataSource.CosmosDb:
+                services.AddScoped<IFurtherEducationReadOnlyRepository, CosmosDbFurtherEducationReadOnlyRepository>();
+                services.AddScoped<INationalPupilReadOnlyRepository, CosmosDbNationalPupilReadOnlyRepository>();
+                services.AddScoped<IPupilPremiumReadOnlyRepository, CosmosDbPupilPremiumReadOnlyRepository>();
+                break;
+            case PupilDataSource.Postgres:
+                services.AddScoped<IFurtherEducationReadOnlyRepository, PostgresFurtherEducationReadOnlyRepository>();
+                services.AddScoped<INationalPupilReadOnlyRepository, PostgresNationalPupilReadOnlyRepository>();
+                services.AddScoped<IPupilPremiumReadOnlyRepository, PostgresPupilPremiumReadOnlyRepository>();
+                break;
+            default:
+                throw new InvalidOperationException($"Unknown pupil data source '{pupilDataSource}'.");
+        }
 
         return services;
     }
