@@ -137,7 +137,7 @@ jobs:
     strategy:
       max-parallel: 1
       matrix:
-        environment: [development, test]
+        environment: [development, test, staging, production]
 
     environment:
       name: ${{ matrix.environment }}
