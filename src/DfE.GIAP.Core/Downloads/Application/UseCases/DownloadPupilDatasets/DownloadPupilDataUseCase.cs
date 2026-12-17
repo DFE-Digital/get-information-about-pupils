@@ -1,6 +1,8 @@
 ﻿using DfE.GIAP.Core.Downloads.Application.Enums;
 using DfE.GIAP.Core.Downloads.Application.UseCases.DownloadPupilDatasets.DataDownloads.Aggregators;
 using DfE.GIAP.Core.Downloads.Application.UseCases.DownloadPupilDatasets.DataDownloads.FileExports;
+using DfE.GIAP.Core.Downloads.Application.UseCases.GetAvailableDatasetsForPupils.Availability;
+using DfE.GIAP.Core.Downloads.Application.UseCases.GetAvailableDatasetsForPupils.Availability.Access.Policies;
 
 namespace DfE.GIAP.Core.Downloads.Application.UseCases.DownloadPupilDatasets;
 
@@ -9,26 +11,38 @@ public class DownloadPupilDataUseCase : IUseCase<DownloadPupilDataRequest, Downl
     private readonly IPupilDatasetAggregatorFactory _pupilDatasetAggregatorFactory;
     private readonly IDelimitedFileExporter _fileExporter;
     private readonly IZipArchiveBuilder _zipArchiveBuilder;
+    private readonly IDatasetAccessEvaluator _datasetAccessEvaluator;
 
     public DownloadPupilDataUseCase(
         IPupilDatasetAggregatorFactory downloadDatasetAggregator,
         IDelimitedFileExporter fileExporter,
-        IZipArchiveBuilder zipArchiveBuilder)
+        IZipArchiveBuilder zipArchiveBuilder,
+        IDatasetAccessEvaluator datasetAccessEvaluator)
     {
         ArgumentNullException.ThrowIfNull(downloadDatasetAggregator);
         ArgumentNullException.ThrowIfNull(fileExporter);
         ArgumentNullException.ThrowIfNull(zipArchiveBuilder);
+        ArgumentNullException.ThrowIfNull(datasetAccessEvaluator);
         _pupilDatasetAggregatorFactory = downloadDatasetAggregator;
         _fileExporter = fileExporter;
         _zipArchiveBuilder = zipArchiveBuilder;
+        _datasetAccessEvaluator = datasetAccessEvaluator;
     }
 
     public async Task<DownloadPupilDataResponse> HandleRequestAsync(DownloadPupilDataRequest request)
     {
-        PupilDatasetCollection datasets = await _pupilDatasetAggregatorFactory
-            .AggregateAsync(request.DownloadType, request.SelectedPupils, request.SelectedDatasets);
+        ArgumentNullException.ThrowIfNull(request);
 
-        Dictionary<string, Func<Stream, Task>> fileStreams = BuildFiles(datasets, request);
+        // The options page only offers datasets the user may download, but the datasets come back in
+        // the form post, so check them again here.
+        List<Dataset> permittedDatasets = GetPermittedDatasets(request);
+        if (permittedDatasets.Count == 0)
+            return new DownloadPupilDataResponse();
+
+        PupilDatasetCollection datasets = await _pupilDatasetAggregatorFactory
+            .AggregateAsync(request.DownloadType, request.SelectedPupils, permittedDatasets);
+
+        Dictionary<string, Func<Stream, Task>> fileStreams = BuildFiles(datasets, permittedDatasets, request.FileFormat);
         if (!fileStreams.Any())
             return new DownloadPupilDataResponse();
 
@@ -42,22 +56,41 @@ public class DownloadPupilDataUseCase : IUseCase<DownloadPupilDataRequest, Downl
     // -------------------------
     // Helpers
     // -------------------------
+    private List<Dataset> GetPermittedDatasets(DownloadPupilDataRequest request)
+    {
+        IReadOnlyCollection<Dataset> supported = AvailableDatasetsByDownloadType.GetSupportedDatasets(request.DownloadType);
+        List<Dataset> datasets = request.SelectedDatasets.Distinct().Where(supported.Contains).ToList();
+
+        // Pupil premium downloads have a fixed dataset and have never been checked against the
+        // pupil premium access policy, so they stay unchecked.
+        if (request.DownloadType == PupilDownloadType.PupilPremium)
+            return datasets;
+
+        if (request.AuthorisationContext is null)
+            throw new ArgumentException(
+                $"An authorisation context is required for {request.DownloadType} downloads.",
+                nameof(request));
+
+        return datasets.Where(dataset => _datasetAccessEvaluator.HasAccess(request.AuthorisationContext, dataset)).ToList();
+    }
+
     private Dictionary<string, Func<Stream, Task>> BuildFiles(
         PupilDatasetCollection datasets,
-        DownloadPupilDataRequest request)
+        IEnumerable<Dataset> permittedDatasets,
+        FileFormat fileFormat)
     {
         Dictionary<string, Func<Stream, Task>> writers = new();
-        foreach (Dataset dataset in request.SelectedDatasets)
+        foreach (Dataset dataset in permittedDatasets)
         {
             List<object> records = datasets.GetRecords(dataset).ToList();
             if (!records.Any())
                 continue;
 
             string baseName = GetBaseFileName(dataset);
-            string ext = request.FileFormat == FileFormat.Csv ? "csv" : "tab";
+            string ext = fileFormat == FileFormat.Csv ? "csv" : "tab";
             string fileName = $"{baseName}.{ext}";
 
-            writers.Add(fileName, stream => _fileExporter.ExportAsync(records, request.FileFormat, stream));
+            writers.Add(fileName, stream => _fileExporter.ExportAsync(records, fileFormat, stream));
         }
 
         return writers;
