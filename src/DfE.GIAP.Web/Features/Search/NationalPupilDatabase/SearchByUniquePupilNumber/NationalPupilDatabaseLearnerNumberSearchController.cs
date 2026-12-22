@@ -328,7 +328,8 @@ public sealed class NationalPupilDatabaseLearnerNumberSearchController : Control
                    SelectedPupils: selectedPupils,
                    SelectedDatasets: selectedDatasets,
                    DownloadType: Core.Downloads.Application.Enums.PupilDownloadType.NPD,
-                   FileFormat: model.DownloadFileType == DownloadFileType.CSV ? FileFormat.Csv : FileFormat.Tab);
+                   FileFormat: model.DownloadFileType == DownloadFileType.CSV ? FileFormat.Csv : FileFormat.Tab,
+                   AuthorisationContext: new HttpClaimsAuthorisationContext(User));
 
                 DownloadPupilDataResponse response = await _downloadPupilDataUseCase.HandleRequestAsync(request);
 
