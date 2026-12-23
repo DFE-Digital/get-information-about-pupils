@@ -9,13 +9,15 @@ public class DownloadOptionsViewComponent : ViewComponent
     public IViewComponentResult Invoke(
         IEnumerable<SearchDownloadDataType> downloadDataTypes,
         DownloadFileType downloadFileType,
-        bool showTABDownloadType)
+        bool showTABDownloadType,
+        string errorDetails = null)
     {
         return View(new DownloadOptionsModel()
         {
             DownloadTypes = downloadDataTypes,
             DownloadFileType = downloadFileType,
-            ShowTABDownloadType = showTABDownloadType
+            ShowTABDownloadType = showTABDownloadType,
+            ErrorDetails = errorDetails
         });
     }
 
@@ -24,5 +26,8 @@ public class DownloadOptionsViewComponent : ViewComponent
         public IEnumerable<SearchDownloadDataType> DownloadTypes { get; set; }
         public DownloadFileType DownloadFileType { get; set; }
         public bool ShowTABDownloadType { get; set; }
+        public string ErrorDetails { get; set; }
+        public string[] SelectedDownloadOptions { get; set; }
+        public bool HasFormatError => ShowTABDownloadType && ErrorDetails == Constants.Messages.Search.Errors.SelectFileType;
     }
 }

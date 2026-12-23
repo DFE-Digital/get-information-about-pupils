@@ -1,86 +1,40 @@
-﻿@model DownloadOptionsViewComponent.DownloadOptionsModel
+@model DownloadOptionsViewComponent.DownloadOptionsModel
 
-<div class="govuk-form-group">
-    <div class="govuk-checkboxes" data-module="govuk-checkboxes">
+<govuk-checkboxes for="SelectedDownloadOptions">
+    <govuk-checkboxes-fieldset>
+        <govuk-checkboxes-fieldset-legend class="govuk-fieldset__legend--m" id="download-options">
+            Select data type
+        </govuk-checkboxes-fieldset-legend>
+        @if (!string.IsNullOrEmpty(Model.ErrorDetails) && !Model.HasFormatError)
+        {
+            <govuk-checkboxes-error-message>@Model.ErrorDetails</govuk-checkboxes-error-message>
+        }
         @foreach (var item in Model.DownloadTypes)
         {
-            <div class="govuk-checkboxes__item">
-                <input class="govuk-checkboxes__input" id="download--'+@item.Value.ToLower()+'--chkbox" name="SelectedDownloadOptions" type="checkbox" value="@item.Value" disabled="@item.Disabled">
-                <label class="govuk-label govuk-checkboxes__label" id="download--'+@item.Value.ToLower()+'--label" for="download--'+@item.Value.ToLower()+'--chkbox">
-                    @item.Name
-                </label>
-            </div>
+            <govuk-checkboxes-item value="@item.Value" disabled="@item.Disabled" id="download--@item.Value.ToLowerInvariant()--chkbox">
+                @item.Name
+            </govuk-checkboxes-item>
         }
-    </div>
-</div>
+    </govuk-checkboxes-fieldset>
+</govuk-checkboxes>
 
-<div class="govuk-form-group">
-    @if (Model.ShowTABDownloadType)
-    {
-        <fieldset class="govuk-fieldset">
-            <legend class="govuk-fieldset__legend govuk-fieldset__legend--m">
-                <h3 class="govuk-fieldset__heading" id="download-option--heading--text">
-                    Select format
-                </h3>
-            </legend>
-
-            <div class="govuk-radios govuk-radios--inline" data-module="govuk-radios">
-                <div class="govuk-radios__item">
-                    @if (Model.DownloadFileType != DownloadFileType.TAB)
-                    {
-                        <input class="govuk-radios__input"
-                               id="download-option--csv-format--radio-button"
-                               asp-for="DownloadFileType"
-                               value="1"
-                               type="radio"
-                               checked />
-                    }
-                    else
-                    {
-                        <input class="govuk-radios__input"
-                               id="download-option--csv-format--radio-button"
-                               asp-for="DownloadFileType"
-                               value="1"
-                               type="radio" />
-                    }
-                    <label class="govuk-label govuk-radios__label" id="download-option--csv-format--label" for="download-option--csv-format--radio-button">
-                        CSV
-                    </label>
-                </div>
-
-                <div class="govuk-radios__item">
-                    @if (Model.DownloadFileType == DownloadFileType.TAB)
-                    {
-                        <input class="govuk-radios__input"
-                               id="download-option--tab-format--radio-button"
-                               asp-for="DownloadFileType"
-                               value="2"
-                               type="radio"
-                               checked />
-                    }
-                    else
-                    {
-                        <input class="govuk-radios__input"
-                               id="download-option--tab-format--radio-button"
-                               asp-for="DownloadFileType"
-                               value="2"
-                               type="radio" />
-                    }
-                    <label class="govuk-label govuk-radios__label" id="download-option--tab-format--label" for="download-option--tab-format--radio-button">
-                        TAB
-                    </label>
-                </div>
-            </div>
-        </fieldset>
-    }
-
-    @if (!Model.ShowTABDownloadType)
-    {
-        <input class="govuk-radios__input"
-               id="download-option--csv-format--radio-button"
-               asp-for="DownloadFileType"
-               value="1"
-               type="hidden"
-               checked />
-    }
-</div>
+@if (Model.ShowTABDownloadType)
+{
+    <govuk-radios for="DownloadFileType" class="govuk-radios--inline">
+        <govuk-radios-fieldset>
+            <govuk-radios-fieldset-legend class="govuk-fieldset__legend--m" id="download-format">
+                Select format
+            </govuk-radios-fieldset-legend>
+            @if (Model.HasFormatError)
+            {
+                <govuk-radios-error-message>@Model.ErrorDetails</govuk-radios-error-message>
+            }
+            <govuk-radios-item value="@DownloadFileType.CSV" checked="@(Model.DownloadFileType == DownloadFileType.CSV)" id="download-option--csv-format--radio-button">CSV</govuk-radios-item>
+            <govuk-radios-item value="@DownloadFileType.TAB" checked="@(Model.DownloadFileType == DownloadFileType.TAB)" id="download-option--tab-format--radio-button">TAB</govuk-radios-item>
+        </govuk-radios-fieldset>
+    </govuk-radios>
+}
+else
+{
+    <input type="hidden" name="DownloadFileType" value="@DownloadFileType.CSV" />
+}
