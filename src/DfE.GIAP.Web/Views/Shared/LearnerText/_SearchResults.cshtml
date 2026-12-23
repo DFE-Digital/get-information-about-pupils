@@ -4,22 +4,16 @@
 {
     @if (!string.IsNullOrEmpty(Model.ErrorDetails) && !Model.ErrorDetails.ToString().Equals(Messages.Common.Errors.MyPupilListLimitExceeded))
     {
-        <div class="govuk-width-container">
-            <div class="govuk-error-summary">
-                <h2 class="govuk-error-summary__title" id="heading--errormessage">There is a problem</h2>
-                <span class="govuk-error-message">
-                    <span class="govuk-visually-hidden">Error:</span>
-                    @Model.ErrorDetails
-                </span>
-            </div>
-        </div>
+        <govuk-error-summary>
+            <govuk-error-summary-item>@Model.ErrorDetails</govuk-error-summary-item>
+        </govuk-error-summary>
     }
 
     @if (Model.ShowOverLimitMessage)
     {
-        <span class="govuk-error-message">
+        <govuk-warning-text>
             Your search has returned too many results. Showing the first 5000 pages. Filter your search to find the pupil you are looking for.
-        </span>
+        </govuk-warning-text>
     }
 }
 
@@ -54,13 +48,9 @@
 
             @if (Model.ShowHiddenUPNWarningMessage)
             {
-                <div class="govuk-warning-text">
-                    <span class="govuk-warning-text__icon" id="search--warning--icon" aria-hidden="true">!</span>
-                    <strong class="govuk-warning-text__text" id="search--warning--text">
-                        <span class="govuk-warning-text__assistive">Warning</span>
-                        This download should only be used to obtain prospective pupil data when a UPN is not available. Any pupils outside of your establishment's age range will have their UPN hidden.
-                    </strong>
-                </div>
+                <govuk-warning-text>
+                    This download should only be used to obtain prospective pupil data when a UPN is not available. Any pupils outside of your establishment's age range will have their UPN hidden.
+                </govuk-warning-text>
             }
 
             <div class="govuk-grid-row">
