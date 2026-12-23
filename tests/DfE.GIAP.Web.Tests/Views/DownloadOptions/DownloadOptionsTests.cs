@@ -39,7 +39,11 @@ public sealed class DownloadOptionsTests : IClassFixture<HostFixture>
         Assert.Equal("Select data type", document.QuerySelector("#download-options")?.TextContent.Trim());
 
         Assert.Equal(error is null ? 0 : 1, document.QuerySelectorAll(".govuk-error-message").Length);
-        Assert.Equal(error is not null && !formatError, !string.IsNullOrEmpty(checkbox.GetAttribute("aria-describedby")));
+        IElement? errorMessage = document.QuerySelector(".govuk-error-message");
+        Assert.Equal(
+            error is not null && !formatError,
+            errorMessage is not null &&
+            checkbox.Closest("fieldset")?.GetAttribute("aria-describedby")?.Split(' ').Contains(errorMessage.Id) == true);
 
         IHtmlCollection<IElement> radios = document.QuerySelectorAll("input[type=radio]");
         Assert.Equal(showTab ? 2 : 0, radios.Length);
@@ -49,7 +53,10 @@ public sealed class DownloadOptionsTests : IClassFixture<HostFixture>
             Assert.All(radios, radio => Assert.Equal("DownloadFileType", radio.GetAttribute("name")));
             Assert.Equal("download-option--csv-format--radio-button", radios[0].Id);
             Assert.True(radios[0].HasAttribute("checked"));
-            Assert.Equal(formatError, !string.IsNullOrEmpty(radios[0].GetAttribute("aria-describedby")));
+            Assert.Equal(
+                formatError,
+                errorMessage is not null &&
+                radios[0].Closest("fieldset")?.GetAttribute("aria-describedby")?.Split(' ').Contains(errorMessage.Id) == true);
         }
         else
         {
