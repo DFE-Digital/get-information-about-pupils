@@ -10,6 +10,17 @@
     <input type="hidden" name="LearnerNumber" value="@Model.LearnerNumber" />
 
     <div class="govuk-width-container">
+        @if (!string.IsNullOrEmpty(Model.ErrorDetails))
+        {
+            <div class="govuk-error-summary" data-module="govuk-error-summary" role="alert" tabindex="-1" aria-labelledby="download-error-summary-title">
+                <h2 class="govuk-error-summary__title" id="download-error-summary-title">There is a problem</h2>
+                <div class="govuk-error-summary__body">
+                    <ul class="govuk-list govuk-error-summary__list">
+                        <li><a href="@(Model.ShowTABDownloadType && Model.ErrorDetails == Messages.Search.Errors.SelectFileType ? "#download-format" : "#download-options")">@Model.ErrorDetails</a></li>
+                    </ul>
+                </div>
+            </div>
+        }
         <div class="govuk-grid-row">
             <h1 class="govuk-heading-xl" id="search-download-heading">
                 @Model.SearchResultPageHeading
@@ -19,24 +30,18 @@
         <div class="govuk-grid-row">
             <div class="govuk-form-group">
                 <p class="govuk-body">You have selected <b>@Model.SelectedPupilsCount</b> record<span>@(Model.SelectedPupilsCount > 1 ? "s" : "")</span> to download</p>
-                <h3 class="govuk-heading-m">Select data type</h3>
                 <input asp-for="SelectedPupilsCount" type="hidden" value="@Model.SelectedPupilsCount" />
 
-                @if (!string.IsNullOrEmpty(Model.ErrorDetails))
-                {
-                    <span id="results--detail-errormessage" class="govuk-error-message webapp-error-message">
-                        <span class="govuk-visually-hidden">Error:</span> @Model.ErrorDetails
-                    </span>
-                }
                 @(await Component.InvokeAsync("DownloadOptions", new
                 {
                     downloadDataTypes = @Model.SearchDownloadDatatypes,
                     downloadFileType = @Model.DownloadFileType,
-                    showTabDownloadType = true
+                    showTabDownloadType = true,
+                    errorDetails = Model.ErrorDetails
                 }))
             </div>
             <div class="govuk-button-group">
-                <button class="govuk-button" id="btn-search-download" type="submit">Download</button>
+                <govuk-button id="btn-search-download" type="submit">Download</govuk-button>
                 <a class="govuk-link" asp-controller="@Routes.MyPupilList.GetMyPupilsController" asp-action="Index" id="return--to--my--pupil--list--link">Return to my pupil list</a>
             </div>
         </div>
