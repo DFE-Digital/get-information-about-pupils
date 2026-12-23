@@ -1,0 +1,29 @@
+@using DfE.GIAP.Web.Features.MyPupils.Controllers.GetMyPupils
+@model MyPupilsViewModel
+
+@{
+    string PageUrl(int page) => Url.Action("Index", Routes.MyPupilList.GetMyPupilsController,
+        new { pageNumber = page, sortField = Model.SortField, sortDirection = Model.SortDirection })!;
+}
+
+<govuk-pagination landmark-label="Pagination">
+    @if (Model.PageNumber > 1)
+    {
+        <govuk-pagination-previous href="@PageUrl(Model.PageNumber - 1)" />
+    }
+    @foreach (var item in PaginationHelper.Build(Model.PageNumber, Model.MorePagesAvailable))
+    {
+        if (item.IsEllipsis)
+        {
+            <govuk-pagination-ellipsis />
+        }
+        else
+        {
+            <govuk-pagination-item href="@PageUrl(item.Page!.Value)" current="@item.IsCurrent">@item.Page</govuk-pagination-item>
+        }
+    }
+    @if (Model.MorePagesAvailable)
+    {
+        <govuk-pagination-next href="@PageUrl(Model.PageNumber + 1)" />
+    }
+</govuk-pagination>
