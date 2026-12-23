@@ -3,13 +3,14 @@
 
 @{
     ViewData["Title"] = Model.PageHeading;
-    var pages = PaginationHelper.Build(Model.PageNumber, Model.MorePagesAvailable);
 }
 
 @if (Model.IsDeleteSuccessful)
-
 {
-    <div class="govuk-inset-text">Pupil(s) removed from your 'My pupil list'</div>
+    <govuk-notification-banner type="GovUk.Frontend.AspNetCore.NotificationBannerType.Success">
+        <notification-banner-title>Success</notification-banner-title>
+        <p class="govuk-notification-banner__heading">Pupil(s) removed from your 'My pupil list'</p>
+    </govuk-notification-banner>
 }
 
 <div class="govuk-width-container">
@@ -19,13 +20,10 @@
 
     @if (!string.IsNullOrEmpty(Model.Error))
     {
-        <div class="govuk-error-summary">
-            <h2 class="govuk-error-summary__title" id="heading--errormessage">There is a problem</h2>
-            <span id="results--heading-errormessage" class="govuk-error-message">
-                <span class="govuk-visually-hidden">Error:</span>
-                @Model.Error
-            </span>
-        </div>
+        <govuk-error-summary>
+            <govuk-error-summary-title>There is a problem</govuk-error-summary-title>
+            <govuk-error-summary-item href="#mypupils-heading">@Model.Error</govuk-error-summary-item>
+        </govuk-error-summary>
     }
 
     <form asp-controller="@Model.UpdateFormController" asp-action="@Model.UpdateFormAction" method="POST">
@@ -38,9 +36,7 @@
         @if (Model.HasPupils)
         {
             <div class="govuk-button-group">
-                <button type="submit"
-                        class="govuk-button"
-                        data-module="govuk-button"
+                <govuk-button type="submit"
                         value="selected"
                         asp-controller="@Routes.MyPupilList.DownloadMyPupilsCommonTransferFileControllerName"
                         asp-action="@Routes.MyPupilList.DownloadMyPupilsCommonTransferFileAction"
@@ -48,30 +44,24 @@
                         asp-route-sortField="@Model.SortField"
                         asp-route-sortDirection="@Model.SortDirection">
                     Download CTF
-                </button>
-                <button type="submit"
-                        class="govuk-button"
-                        data-module="govuk-button"
+                </govuk-button>
+                <govuk-button type="submit"
                         asp-controller="@Routes.MyPupilList.DownloadNpdControllerName"
                         asp-action="@Routes.MyPupilList.DownloadMyPupilsNpdOptionsControllerAction">
                     Download NPD data
-                </button>
-                <button type="submit"
-                        class="govuk-button"
-                        data-module="govuk-button"
+                </govuk-button>
+                <govuk-button type="submit"
                         asp-controller="@Routes.MyPupilList.DownloadMyPupilsPupilPremiumControllerName"
                         asp-action="@Routes.MyPupilList.DownloadMyPupilsPupilPremiumControllerAction">
                     Download pupil premium data
-                </button>
+                </govuk-button>
             </div>
 
             string selectAllButtonValue = Model.IsAnyPupilsSelected ? "false" : "true";
             string selectAllButtonText = Model.IsAnyPupilsSelected ? "Deselect all pupils" : "Select all pupils";
 
             <div class="govuk-button-group">
-                <button type="submit"
-                        class="govuk-button govuk-button--secondary"
-                        data-module="govuk-button"
+                <govuk-button type="submit" class="govuk-button--secondary"
                         name="SelectAll"
                         value="@selectAllButtonValue"
                         asp-controller="@Model.UpdateFormController"
@@ -80,135 +70,87 @@
                         asp-route-sortField="@Model.SortField"
                         asp-route-sortDirection="@Model.SortDirection">
                     @selectAllButtonText
-                </button>
-                <button type="submit"
-                        class="govuk-button govuk-button--secondary"
-                        data-module="govuk-button"
+                </govuk-button>
+                <govuk-button type="submit" class="govuk-button--secondary"
                         asp-controller="@Routes.MyPupilList.DeleteMyPupilsController"
                         asp-action="@Routes.MyPupilList.DeleteMyPupilsControllerAction"
                         asp-route-pageNumber="@Model.PageNumber"
                         asp-route-sortField="@Model.SortField"
                         asp-route-sortDirection="@Model.SortDirection">
                     Remove from my pupil list
-                </button>
+                </govuk-button>
             </div>
         }
 
-
-
         <div class="govuk-grid-row">
-            @if (!@Model.HasPupils)
+            @if (!Model.HasPupils)
             {
                 string noPupilsMessage = Model.PageNumber == 1 ?
                 ApplicationLabels.SearchMyPupilListNoPupilFound :
                 ApplicationLabels.MyPupilListNoMorePupils;
 
                 <p class="govuk-body">@noPupilsMessage</p>
-                <ul class="pagination-list">
-                    <!-- [Previous] -->
-                    @if (Model.PageNumber > 1)
-                    {
-                        <li class="page-list-previous">
-                            <button asp-controller="@Model.UpdateFormController"
-                                    asp-action="@Model.UpdateFormAction"
-                                    asp-route-pageNumber="@(Model.PageNumber - 1)"
-                                    asp-route-sortField="@Model.SortField"
-                                    asp-route-sortDirection="@Model.SortDirection"
-                                    id="page-previous"
-                                    type="submit">
-                                &#60;&#60; Previous
-                            </button>
-                        </li>
-                        <!-- [1] -->
-                        <li class="page-list-first">
-                            <button asp-controller="@Model.UpdateFormController"
-                                    asp-action="@Model.UpdateFormAction"
-                                    asp-route-pageNumber="1"
-                                    asp-route-sortField="@Model.SortField"
-                                    asp-route-sortDirection="@Model.SortDirection"
-                                    id="page-first"
-                                    type="submit">
-                                1
-                            </button>
-                        </li>
-                        <!-- [current] -->
-                        <li>@Model.PageNumber</li>
-                    }
-                </ul>
+                <partial name="~/Views/MyPupilList/_Pagination.cshtml" model="Model" />
             }
             else
             {
                 <div>
                     <fieldset class="govuk-fieldset">
                         <legend class="govuk-fieldset__legend govuk-visually-hidden">Do you want to select</legend>
-                        <table class="govuk-table">
-                            <thead class="govuk-table__head">
-                                <tr class="govuk-table__row">
-                                    <th scope="col"
-                                        class="govuk-table__header"
-                                        id="search--search-pupils-heading-select--chkbox">
+                        <govuk-table>
+                            <govuk-table-head>
+                                    <govuk-table-head-cell id="search--search-pupils-heading-select--chkbox">
                                         <span class="govuk-visually-hidden">checkboxes</span>
-                                    </th>
-                                    <th scope="col"
-                                        class="govuk-table__header"
-                                        id="search--search-pupils-heading-firstname--text"
+                                    </govuk-table-head-cell>
+                                    <govuk-table-head-cell id="search--search-pupils-heading-firstname--text"
                                         aria-sort="@SortHelper.DetermineAriaSort(AzureSearchFields.Forename, Model.SortField, Model.SortDirection)">
-                                        <button asp-controller="@Model.UpdateFormController"
+                                        <govuk-button asp-controller="@Model.UpdateFormController"
                                                 asp-action="@Model.UpdateFormAction"
                                                 asp-route-pageNumber="@Model.PageNumber"
                                                 asp-route-sortField="@AzureSearchFields.Forename"
                                                 asp-route-sortDirection="@SortHelper.DetermineSortDirection(AzureSearchFields.Forename, Model.SortField, Model.SortDirection)">
                                             Forename
-                                        </button>
-                                    </th>
-                                    <th scope="col"
-                                        class="govuk-table__header"
-                                        id="search--search-pupils-heading-surname--text"
+                                        </govuk-button>
+                                    </govuk-table-head-cell>
+                                    <govuk-table-head-cell id="search--search-pupils-heading-surname--text"
                                         aria-sort="@SortHelper.DetermineAriaSort(AzureSearchFields.Surname, Model.SortField, Model.SortDirection)">
-                                        <button asp-controller="@Model.UpdateFormController"
+                                        <govuk-button asp-controller="@Model.UpdateFormController"
                                                 asp-action="@Model.UpdateFormAction"
                                                 asp-route-pageNumber="@Model.PageNumber"
                                                 asp-route-sortField="@AzureSearchFields.Surname"
                                                 asp-route-sortDirection="@SortHelper.DetermineSortDirection(AzureSearchFields.Surname, Model.SortField, Model.SortDirection)">
                                             Surname
-                                        </button>
-                                    </th>
-                                    <th scope="col"
-                                        class="govuk-table__header"
-                                        id="search--search-pupils-heading-learner-number--text">@(Model.UniquePupilNumberLabel)</th>
-                                    <th scope="col"
-                                        class="govuk-table__header"
-                                        id="search--search-pupils-heading-dob--text"
+                                        </govuk-button>
+                                    </govuk-table-head-cell>
+                                    <govuk-table-head-cell id="search--search-pupils-heading-learner-number--text">@(Model.UniquePupilNumberLabel)</govuk-table-head-cell>
+                                    <govuk-table-head-cell id="search--search-pupils-heading-dob--text"
                                         aria-sort="@SortHelper.DetermineAriaSort(AzureSearchFields.DOB, Model.SortField, Model.SortDirection)">
-                                        <button asp-controller="@Model.UpdateFormController"
+                                        <govuk-button asp-controller="@Model.UpdateFormController"
                                                 asp-action="@Model.UpdateFormAction"
                                                 asp-route-pageNumber="@Model.PageNumber"
                                                 asp-route-sortField="@AzureSearchFields.DOB"
                                                 asp-route-sortDirection="@SortHelper.DetermineSortDirection(AzureSearchFields.DOB, Model.SortField, Model.SortDirection)">
                                             DOB
-                                        </button>
-                                    </th>
-                                    <th scope="col"
-                                        class="govuk-table__header"
-                                        id="search--search-pupils-heading-sex--text"
+                                        </govuk-button>
+                                    </govuk-table-head-cell>
+                                    <govuk-table-head-cell id="search--search-pupils-heading-sex--text"
                                         aria-sort="@SortHelper.DetermineAriaSort(AzureSearchFields.Sex, Model.SortField, Model.SortDirection)">
-                                        <button asp-controller="@Model.UpdateFormController"
+                                        <govuk-button asp-controller="@Model.UpdateFormController"
                                                 asp-action="@Model.UpdateFormAction"
                                                 asp-route-pageNumber="@Model.PageNumber"
                                                 asp-route-sortField="@AzureSearchFields.Sex"
                                                 asp-route-sortDirection="@SortHelper.DetermineSortDirection(AzureSearchFields.Sex, Model.SortField, Model.SortDirection)">
                                             Sex
-                                        </button>
-                                    </th>
-                                    <th scope="col" class="govuk-table__header" id="search--search-pupils-heading-pupilpremium--text">Pupil premium</th>
-                                    <th scope="col" class="govuk-table__header" id="search--search-pupils-heading-local-authority--text">LA</th>
-                                </tr>
-                            </thead>
-                            <tbody class="govuk-table__body">
+                                        </govuk-button>
+                                    </govuk-table-head-cell>
+                                    <govuk-table-head-cell id="search--search-pupils-heading-pupilpremium--text">Pupil premium</govuk-table-head-cell>
+                                    <govuk-table-head-cell id="search--search-pupils-heading-local-authority--text">LA</govuk-table-head-cell>
+                            </govuk-table-head>
+
                                 @foreach (var pupil in Model.CurrentPageOfPupils.Values)
                                 {
-                                    <tr class="govuk-table__row">
-                                        <td class="govuk-table__cell govuk-checkboxes govuk-checkboxes--small">
+                                    <govuk-table-row>
+                                        <govuk-table-cell class="govuk-checkboxes govuk-checkboxes--small">
                                             <div class="govuk-checkboxes__item">
                                                 <input class="govuk-checkboxes__input"
                                                        id="search--search-pupils-data-select--chkbox-@pupil.UniquePupilNumber"
@@ -221,109 +163,38 @@
                                                     <span class="govuk-visually-hidden">@(Model.UniquePupilNumberLabel): @pupil.UniquePupilNumber, Name: @pupil.Forename @pupil.Surname</span>
                                                 </label>
                                             </div>
-                                        </td>
-                                        <td class="govuk-table__cell search--search-pupils-data-firstname--text">
+                                        </govuk-table-cell>
+                                        <govuk-table-cell class="search--search-pupils-data-firstname--text">
                                             @pupil.Forename
-                                        </td>
+                                        </govuk-table-cell>
 
-                                        <td class="govuk-table__cell search--search-pupils-data-surname--text">
+                                        <govuk-table-cell class="search--search-pupils-data-surname--text">
                                             @pupil.Surname
-                                        </td>
-                                        <td class="govuk-table__cell search--search-pupils-data-learner-number--text">
+                                        </govuk-table-cell>
+                                        <govuk-table-cell class="search--search-pupils-data-learner-number--text">
                                             @pupil.UniquePupilNumber
-                                        </td>
-                                        <td class="govuk-table__cell search--dob--cell search--search-pupils-data-dob--text">
+                                        </govuk-table-cell>
+                                        <govuk-table-cell class="search--dob--cell search--search-pupils-data-dob--text">
                                             @pupil.DateOfBirth
-                                        </td>
-                                        <td class="govuk-table__cell search--search-pupils-data-sex--text">
+                                        </govuk-table-cell>
+                                        <govuk-table-cell class="search--search-pupils-data-sex--text">
                                             @pupil.Sex
-                                        </td>
+                                        </govuk-table-cell>
 
-                                        <td class="govuk-table__cell search--search-pupils-pupilpremium--text">
+                                        <govuk-table-cell class="search--search-pupils-pupilpremium--text">
                                             @pupil.PupilPremiumLabel
-                                        </td>
+                                        </govuk-table-cell>
 
-                                        <td class="govuk-table__cell search--search-pupils-data-local-authority--text">
+                                        <govuk-table-cell class="search--search-pupils-data-local-authority--text">
                                             @pupil.LocalAuthorityCode
-                                        </td>
-                                    </tr>
+                                        </govuk-table-cell>
+                                    </govuk-table-row>
                                 }
-                            </tbody>
-                        </table>
+
+                        </govuk-table>
                     </fieldset>
 
-                    <nav class="govuk-pagination" aria-label="Pagination">
-                        @if (Model.PageNumber > 1)
-                        {
-                            <div class="govuk-pagination__prev">
-                                <a class="govuk-link govuk-pagination__link"
-                                   asp-controller="@Model.UpdateFormController"
-                                   asp-action="@Model.UpdateFormAction"
-                                   asp-route-pageNumber="@(Model.PageNumber - 1)"
-                                   asp-route-sortField="@Model.SortField"
-                                   asp-route-sortDirection="@Model.SortDirection">
-                                    <svg class="govuk-pagination__icon govuk-pagination__icon--prev" xmlns="http://www.w3.org/2000/svg" height="13" width="15" aria-hidden="true" focusable="false" viewBox="0 0 15 13">
-                                        <path d="m6.5938-0.0078125-6.7266 6.7266 6.7441 6.4062 1.377-1.449-4.1856-3.9768h12.896v-2h-12.984l4.2931-4.293-1.414-1.414z"></path>
-                                    </svg>
-                                    <span class="govuk-pagination__link-title">
-                                        Previous<span class="govuk-visually-hidden"> page</span>
-                                    </span>
-                                </a>
-                            </div>
-                        }
-
-                        <ul class="govuk-pagination__list">
-                            @foreach (var item in pages)
-                            {
-                                if (item.IsEllipsis)
-                                {
-                                    <li class="govuk-pagination__item govuk-pagination__item--ellipsis">
-                                        &ctdot;
-                                    </li>
-                                }
-                                else if (item.IsCurrent)
-                                {
-                                    <li class="govuk-pagination__item govuk-pagination__item--current">
-                                        <a class="govuk-link govuk-pagination__link" href="" aria-label="Page 2" aria-current="page">
-                                            @item.Page
-                                        </a>
-                                    </li>
-                                }
-                                else
-                                {
-                                    <li class="govuk-pagination__item">
-                                        <a class="govuk-link govuk-pagination__link"
-                                           asp-controller="@Model.UpdateFormController"
-                                           asp-action="@Model.UpdateFormAction"
-                                           asp-route-pageNumber="@item.Page"
-                                           asp-route-sortField="@Model.SortField"
-                                           asp-route-sortDirection="@Model.SortDirection">
-                                            @item.Page
-                                        </a>
-                                    </li>
-                                }
-                            }
-                        </ul>
-
-                        @if (Model.MorePagesAvailable)
-                        {
-                            <div class="govuk-pagination__next">
-                                <a class="govuk-link govuk-pagination__link"
-                                   asp-controller="@Model.UpdateFormController"
-                                   asp-action="@Model.UpdateFormAction"
-                                   asp-route-pageNumber="@(Model.PageNumber + 1)"
-                                   asp-route-sortField="@Model.SortField"
-                                   asp-route-sortDirection="@Model.SortDirection">
-                                    <span class="govuk-pagination__link-title">
-                                        Next<span class="govuk-visually-hidden"> page</span>
-                                    </span>
-                                    <svg class="govuk-pagination__icon govuk-pagination__icon--next" xmlns="http://www.w3.org/2000/svg" height="13" width="15" aria-hidden="true" focusable="false" viewBox="0 0 15 13">
-                                        <path d="m8.107-0.0078125-1.4136 1.414 4.2926 4.293h-12.986v2h12.896l-4.1855 3.9766 1.377 1.4492 6.7441-6.4062-6.7246-6.7266z"></path>
-                                    </svg>
-                                </a>
-                            </div>
-                        }
-                    </nav>
+                    <partial name="~/Views/MyPupilList/_Pagination.cshtml" model="Model" />
                 </div>
             }
         </div>
