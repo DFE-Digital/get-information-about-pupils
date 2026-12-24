@@ -11,6 +11,13 @@
             <input type="hidden" id="header--learner-text-database-name" asp-for="@Model.LearnerTextDatabaseName" />
         }
 
+        @if (ViewData.ModelState[nameof(Model.SearchText)]?.Errors.Count > 0)
+        {
+            <govuk-error-summary>
+                <govuk-error-summary-item for="SearchText" />
+            </govuk-error-summary>
+        }
+
         <partial name="~/Views/Shared/LearnerText/_SearchBox.cshtml" model="Model" />
 
         @if (Model.ShowStarredPupilConfirmation)

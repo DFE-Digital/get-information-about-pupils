@@ -1,27 +1,17 @@
 ﻿@model LearnerTextSearchViewModel
 
 <form asp-controller="@Model.LearnerTextSearchController" asp-action="@Model.LearnerTextSearchAction" method="POST">
-    <div class="govuk-form-group @(ViewData.ModelState["SearchText"]?.Errors.Count > 0 ? "govuk-form-group--error" : "")">
-        <div class="govuk-label">Enter a first name and/or surname</div>
-        @if (ViewData.ModelState["SearchText"]?.Errors.Count > 0)
-        {
-            <span class="govuk-error-message">
-                @Html.ValidationMessageFor(m => m.SearchText)
-            </span>
-        }
-        <input class="govuk-input @(ViewData.ModelState["SearchText"]?.Errors.Count > 0 ? "govuk-input--error" : "")"
-               name="SearchText"
-               value="@Model.SearchText" />
-    </div>
+    <govuk-input for="SearchText">
+        <label>Enter a first name and/or surname</label>
+    </govuk-input>
 
     <div class="govuk-button-group">
-        <button type="submit" class="govuk-button"
-                data-module="govuk-button"
-                asp-controller="@Model.LearnerTextSearchController"
-                asp-action="@Model.LearnerTextSearchAction"
-                asp-route-reset="true">
+        <govuk-button type="submit"
+                      asp-controller="@Model.LearnerTextSearchController"
+                      asp-action="@Model.LearnerTextSearchAction"
+                      asp-route-reset="true">
             Search
-        </button>
+        </govuk-button>
 
         <a class="govuk-link" asp-controller="@Routes.Application.Search" asp-action="@Model.LearnerNumberAction"
            value="SearchLearnerNumber" name="SearchLearnerNumber">Search using @Model.LearnerNumberLabel</a>

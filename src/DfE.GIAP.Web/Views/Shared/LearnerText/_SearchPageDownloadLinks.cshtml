@@ -3,16 +3,16 @@
 @if (Model.Learners != null && Model.Learners.Any())
 {
     <div class="govuk-button-group">
-        <button type="submit" class="govuk-button" data-module="govuk-button" asp-controller="search" asp-action="npd-non-upn-download-ctf" name="downloadASCTF" value="selected">
+        <govuk-button type="submit" asp-controller="search" asp-action="npd-non-upn-download-ctf" name="downloadASCTF" value="selected">
             @Model.DownloadSelectedASCTFLink
-        </button>
+        </govuk-button>
 
-        <button type="submit" class="govuk-button" data-module="govuk-button" asp-controller="search" asp-action=@Routes.NationalPupilDatabase.LearnerTextDataDownloadRequest value="selected">
+        <govuk-button type="submit" asp-controller="search" asp-action="@Routes.NationalPupilDatabase.LearnerTextDataDownloadRequest" value="selected">
             @Model.DownloadSelectedLink
-        </button>
+        </govuk-button>
 
-        <button type="submit" class="govuk-button govuk-button--secondary" data-module="govuk-button" asp-controller="search" asp-action="add-npd-nonupn-to-my-pupil-list" name="myPupilList" value="selected">
+        <govuk-button type="submit" class="govuk-button--secondary" asp-controller="search" asp-action="add-npd-nonupn-to-my-pupil-list" name="myPupilList" value="selected">
             @Model.AddSelectedToMyPupilListLink
-        </button>
+        </govuk-button>
     </div>
 }
