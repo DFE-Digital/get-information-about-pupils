@@ -1,58 +1,40 @@
 ﻿@model LearnerTextSearchViewModel
 
-<div class="govuk-accordion__section ">
-    <div class="govuk-accordion__section-header">
-        <h4 class="govuk-accordion__section-heading">
-            <span class="govuk-accordion__section-button">
-                Surname
-            </span>
-        </h4>
+<form action="@Model.RedirectUrls.SurnameFilterURL" method="POST">
+    <input type="hidden" name="ReturnRoute" value="@Model.ReturnRoute" />
+    <input type="hidden" name="SearchText" value="@Model.SearchText" />
+    <input type="hidden" name="SearchFilters.CurrentFiltersAppliedString" value="@Model.SearchFilters.CurrentFiltersAppliedString" />
+    <input type="hidden" name="SearchFilters.CustomFilterText.DobYear" value="@Model.SearchFilters.CustomFilterText.DobYear" />
+    <input type="hidden" name="SearchFilters.CustomFilterText.DobMonth" value="@Model.SearchFilters.CustomFilterText.DobMonth" />
+    <input type="hidden" name="SearchFilters.CustomFilterText.DobDay" value="@Model.SearchFilters.CustomFilterText.DobDay" />
+
+    <govuk-input name="SearchFilters.CustomFilterText.Surname" id="search-surname--text" class="govuk-input--width-20 webapp-filter-accordion-input" value="">
+        <govuk-input-label class="govuk-visually-hidden">Filter by surname</govuk-input-label>
         @if (Model.FilterErrors.SurnameError)
         {
-            <span id="surname--error" class="govuk-error-message">
-                <span class="govuk-visually-hidden">Error:</span> Enter a surname
-            </span>
+            <govuk-input-error-message>Enter a surname</govuk-input-error-message>
         }
-    </div>
-    <div id="accordion-default-search-filters-content-1" class="govuk-accordion__section-content">
-        <form action="@Model.RedirectUrls.SurnameFilterURL" method="POST">
+    </govuk-input>
+    <govuk-button id="button-submit-ok--searchsurname" class="webapp-filter-accordion-button" type="submit">OK</govuk-button>
 
-            <input type="hidden" name="ReturnRoute" for="ReturnRoute" value="@Model.ReturnRoute" />
-            <input type="hidden" name="SearchText" for="SearchText" value="@Model.SearchText" />
-            <input type="hidden" value="@Model.SearchFilters.CurrentFiltersAppliedString" name="SearchFilters.CurrentFiltersAppliedString" />
-            <input type="hidden" name="SearchFilters.CustomFilterText.DobYear" value="@Model.SearchFilters.CustomFilterText.DobYear" />
-            <input type="hidden" name="SearchFilters.CustomFilterText.DobMonth" value="@Model.SearchFilters.CustomFilterText.DobMonth" />
-            <input type="hidden" name="SearchFilters.CustomFilterText.DobDay" value="@Model.SearchFilters.CustomFilterText.DobDay" />
-
-            <input type="hidden" name="SearchText" for="SearchText" value="@Model.SearchText" />
-            <input type="hidden" value="@Model.SearchFilters.CurrentFiltersAppliedString" name="SearchFilters.CurrentFiltersAppliedString" />
-            <div class="govuk-form-group webapp-filter-accordion-input">
-                <input class="govuk-input govuk-input--width-20" id="search-surnamename--text" aria-labelledby="filter--search header--surnamename" type="text" name="SearchFilters.CustomFilterText.Surname" value="">
-            </div>
-            <button class="govuk-button webapp-filter-accordion-button" id="button-submit-ok--searchsurname" type="submit" data-module="govuk-button">
-                OK
-            </button>
-
-            @foreach (var filter in Model.Filters.Where(x => x.Name.Equals("SurnameLC")))
+    @foreach (var filter in Model.Filters.Where(x => x.Name.Equals("SurnameLC")))
+    {
+        if (filter.Items.Count < 25)
+        {
+            foreach (var item in filter.Items)
             {
-                if (filter.Items.Count < 25)
-                {
-                    foreach (var item in filter.Items)
-                    {
-                        <div>
-                            <button class="app-button-as-link webapp-facet-link" id="search--facet-surname1--@item.Value" name="surnameFilter" value="@item.Value" type="submit" data-module="govuk-button">
-                                @item.Value (@item.Count)
-                            </button>
-                        </div>
-                    }
-                }
-                else
-                {
-                    <div class="govuk-inset-text">
-                        <p>Results are greater than 25. Please narrow your search.</p>
-                    </div>
-                }
+                <div>
+                    <button class="app-button-as-link webapp-facet-link" id="search--facet-surname1--@item.Value" name="surnameFilter" value="@item.Value" type="submit" data-module="govuk-button">
+                        @item.Value (@item.Count)
+                    </button>
+                </div>
             }
-        </form>
-    </div>
-</div>
+        }
+        else
+        {
+            <div class="govuk-inset-text">
+                <p>Results are greater than 25. Please narrow your search.</p>
+            </div>
+        }
+    }
+</form>

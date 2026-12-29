@@ -2,14 +2,38 @@
 
 <h3 class="govuk-heading-m">Filters</h3>
 
-<div class="govuk-accordion search-filters" data-module="govuk-accordion" id="accordion-default-search-filters">
-    <partial name="~/Views/Shared/LearnerText/_SurnameFilter.cshtml" model="Model" />
+<govuk-accordion class="search-filters" id="accordion-default-search-filters" heading-level="4">
+    <govuk-accordion-item expanded="@Model.FilterErrors.SurnameError">
+        <govuk-accordion-item-heading>Surname</govuk-accordion-item-heading>
+        <govuk-accordion-item-content>
+            <partial name="~/Views/Shared/LearnerText/_SurnameFilter.cshtml" model="Model" />
+        </govuk-accordion-item-content>
+    </govuk-accordion-item>
     @if (Model.ShowMiddleNames)
     {
-        <partial name="~/Views/Shared/LearnerText/_MiddleNameFilter.cshtml" model="Model" />
+        <govuk-accordion-item expanded="@Model.FilterErrors.MiddlenameError">
+            <govuk-accordion-item-heading>Middle name</govuk-accordion-item-heading>
+            <govuk-accordion-item-content>
+                <partial name="~/Views/Shared/LearnerText/_MiddleNameFilter.cshtml" model="Model" />
+            </govuk-accordion-item-content>
+        </govuk-accordion-item>
     }
-    <partial name="~/Views/Shared/LearnerText/_ForenameFilter.cshtml" model="Model" />
-    <partial name="~/Views/Shared/LearnerText/_DOBFilter.cshtml" model="Model" />
-    <partial name="~/Views/Shared/LearnerText/_SexFilter.cshtml" model="Model" />
-
-</div>
+    <govuk-accordion-item expanded="@Model.FilterErrors.ForenameError">
+        <govuk-accordion-item-heading>First name</govuk-accordion-item-heading>
+        <govuk-accordion-item-content>
+            <partial name="~/Views/Shared/LearnerText/_ForenameFilter.cshtml" model="Model" />
+        </govuk-accordion-item-content>
+    </govuk-accordion-item>
+    <govuk-accordion-item expanded="@Model.FilterErrors.DobError">
+        <govuk-accordion-item-heading>Date of birth</govuk-accordion-item-heading>
+        <govuk-accordion-item-content>
+            <partial name="~/Views/Shared/LearnerText/_DOBFilter.cshtml" model="Model" />
+        </govuk-accordion-item-content>
+    </govuk-accordion-item>
+    <govuk-accordion-item expanded="@Model.FilterErrors.SexError">
+        <govuk-accordion-item-heading>Sex</govuk-accordion-item-heading>
+        <govuk-accordion-item-content>
+            <partial name="~/Views/Shared/LearnerText/_SexFilter.cshtml" model="Model" />
+        </govuk-accordion-item-content>
+    </govuk-accordion-item>
+</govuk-accordion>
