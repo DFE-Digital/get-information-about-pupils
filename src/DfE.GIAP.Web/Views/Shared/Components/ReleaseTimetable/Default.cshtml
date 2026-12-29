@@ -1,70 +1,61 @@
 ﻿@model ReleaseTimetableViewModel
 
 <div>
-    <p class="govuk-heading-l">Data release timetable</p>
+    <h2 class="govuk-heading-l">Data release timetable</h2>
     <p class="govuk-body">The data listed below has been added to the system. All historical datasets that are within the service data retention policy have been loaded.</p>
 </div>
 
-<table class="govuk-table">
-    <caption class="govuk-table__caption govuk-table__caption--l">School census and pupil premium data</caption>
-    <thead class="govuk-table__head">
-        <tr class="govuk-table__row">
-            <th scope="col" class="govuk-table__header">Data available</th>
-            <th scope="col" class="govuk-table__header">Autumn census</th>
-            <th scope="col" class="govuk-table__header">Spring census</th>
-            <th scope="col" class="govuk-table__header">Summer census</th>
-            <th scope="col" class="govuk-table__header">Pupil Premium</th>
-            <th scope="col" class="govuk-table__header">16-18 disadvantage pupil premium</th>
-            <th scope="col" class="govuk-table__header">16-18 SEN</th>
-        </tr>
-    </thead>
-    <tbody class="govuk-table__body">
-        @foreach (SchoolCensusYearViewModel item in Model.SchoolCensusData)
-        {
-            <tr class="govuk-table__row">
-                <th scope="row" class="govuk-table__header">@item.AcademicYear</th>
-                <td class="govuk-table__cell">@DisplayTick(Has(item.Available, SchoolCensusType.AutumnCensus))</td>
-                <td class="govuk-table__cell">@DisplayTick(Has(item.Available, SchoolCensusType.SpringCensus))</td>
-                <td class="govuk-table__cell">@DisplayTick(Has(item.Available, SchoolCensusType.SummerCensus))</td>
-                <td class="govuk-table__cell">@DisplayTick(Has(item.Available, SchoolCensusType.PupilPremium))</td>
-                <td class="govuk-table__cell">@DisplayTick(Has(item.Available, SchoolCensusType.DisadvantagePremium16To18))</td>
-                <td class="govuk-table__cell">@DisplayTick(Has(item.Available, SchoolCensusType.Sen16To18))</td>
-            </tr>
-        }
-    </tbody>
-</table>
+<govuk-table first-cell-is-header="true">
+    <govuk-table-caption class="govuk-table__caption--l">School census and pupil premium data</govuk-table-caption>
+    <govuk-table-head>
+        <govuk-table-head-cell>Data available</govuk-table-head-cell>
+        <govuk-table-head-cell>Autumn census</govuk-table-head-cell>
+        <govuk-table-head-cell>Spring census</govuk-table-head-cell>
+        <govuk-table-head-cell>Summer census</govuk-table-head-cell>
+        <govuk-table-head-cell>Pupil Premium</govuk-table-head-cell>
+        <govuk-table-head-cell>16-18 disadvantage pupil premium</govuk-table-head-cell>
+        <govuk-table-head-cell>16-18 SEN</govuk-table-head-cell>
+    </govuk-table-head>
+    @foreach (SchoolCensusYearViewModel item in Model.SchoolCensusData)
+    {
+        <govuk-table-row>
+            <govuk-table-cell>@item.AcademicYear</govuk-table-cell>
+            <govuk-table-cell>@DisplayTick(Has(item.Available, SchoolCensusType.AutumnCensus))</govuk-table-cell>
+            <govuk-table-cell>@DisplayTick(Has(item.Available, SchoolCensusType.SpringCensus))</govuk-table-cell>
+            <govuk-table-cell>@DisplayTick(Has(item.Available, SchoolCensusType.SummerCensus))</govuk-table-cell>
+            <govuk-table-cell>@DisplayTick(Has(item.Available, SchoolCensusType.PupilPremium))</govuk-table-cell>
+            <govuk-table-cell>@DisplayTick(Has(item.Available, SchoolCensusType.DisadvantagePremium16To18))</govuk-table-cell>
+            <govuk-table-cell>@DisplayTick(Has(item.Available, SchoolCensusType.Sen16To18))</govuk-table-cell>
+        </govuk-table-row>
+    }
+</govuk-table>
 
-<table class="govuk-table">
-    <caption class="govuk-table__caption govuk-table__caption--l">Attainment data</caption>
-    <thead class="govuk-table__head">
-        <tr class="govuk-table__row">
-            <th scope="col" class="govuk-table__header">Data available</th>
-            <th scope="col" class="govuk-table__header">Key stage 1</th>
-            <th scope="col" class="govuk-table__header">Key stage 2</th>
-            <th scope="col" class="govuk-table__header">Key stage 4</th>
-            <th scope="col" class="govuk-table__header">EYFSP</th>
-            <th scope="col" class="govuk-table__header">Phonics</th>
-            <th scope="col" class="govuk-table__header">Phonics Autumn (Y2)</th>
-            <th scope="col" class="govuk-table__header">Multiplication tables check (MTC)</th>
-        </tr>
-    </thead>
-    <tbody class="govuk-table__body">
-        @foreach (AttainmentYearViewModel item in Model.AttainmentData)
-        {
-            <tr class="govuk-table__row">
-                <th scope="row" class="govuk-table__header">@item.AcademicYear</th>
-                <td class="govuk-table__cell">@DisplayTick(Has(item.Available, AttainmentType.KeyStage1))</td>
-                <td class="govuk-table__cell">@DisplayTick(Has(item.Available, AttainmentType.KeyStage2))</td>
-                <td class="govuk-table__cell">@DisplayTick(Has(item.Available, AttainmentType.KeyStage4))</td>
-                <td class="govuk-table__cell">@DisplayTick(Has(item.Available, AttainmentType.EYFSP))</td>
-                <td class="govuk-table__cell">@DisplayTick(Has(item.Available, AttainmentType.Phonics))</td>
-                <td class="govuk-table__cell">@DisplayTick(Has(item.Available, AttainmentType.PhonicsAutumnY2))</td>
-                <td class="govuk-table__cell">@DisplayTick(Has(item.Available, AttainmentType.MTC))</td>
-            </tr>
-        }
-
-    </tbody>
-</table>
+<govuk-table first-cell-is-header="true">
+    <govuk-table-caption class="govuk-table__caption--l">Attainment data</govuk-table-caption>
+    <govuk-table-head>
+        <govuk-table-head-cell>Data available</govuk-table-head-cell>
+        <govuk-table-head-cell>Key stage 1</govuk-table-head-cell>
+        <govuk-table-head-cell>Key stage 2</govuk-table-head-cell>
+        <govuk-table-head-cell>Key stage 4</govuk-table-head-cell>
+        <govuk-table-head-cell>EYFSP</govuk-table-head-cell>
+        <govuk-table-head-cell>Phonics</govuk-table-head-cell>
+        <govuk-table-head-cell>Phonics Autumn (Y2)</govuk-table-head-cell>
+        <govuk-table-head-cell>Multiplication tables check (MTC)</govuk-table-head-cell>
+    </govuk-table-head>
+    @foreach (AttainmentYearViewModel item in Model.AttainmentData)
+    {
+        <govuk-table-row>
+            <govuk-table-cell>@item.AcademicYear</govuk-table-cell>
+            <govuk-table-cell>@DisplayTick(Has(item.Available, AttainmentType.KeyStage1))</govuk-table-cell>
+            <govuk-table-cell>@DisplayTick(Has(item.Available, AttainmentType.KeyStage2))</govuk-table-cell>
+            <govuk-table-cell>@DisplayTick(Has(item.Available, AttainmentType.KeyStage4))</govuk-table-cell>
+            <govuk-table-cell>@DisplayTick(Has(item.Available, AttainmentType.EYFSP))</govuk-table-cell>
+            <govuk-table-cell>@DisplayTick(Has(item.Available, AttainmentType.Phonics))</govuk-table-cell>
+            <govuk-table-cell>@DisplayTick(Has(item.Available, AttainmentType.PhonicsAutumnY2))</govuk-table-cell>
+            <govuk-table-cell>@DisplayTick(Has(item.Available, AttainmentType.MTC))</govuk-table-cell>
+        </govuk-table-row>
+    }
+</govuk-table>
 
 @functions {
 
