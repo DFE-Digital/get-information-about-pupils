@@ -48,9 +48,9 @@
             {
                 <govuk-date-input-error-message error-items="GovUk.Frontend.AspNetCore.DateInputItemTypes.DayMonthAndYear">Enter a real date of birth</govuk-date-input-error-message>
             }
-        <govuk-date-input-day name="SearchFilters.CustomFilterText.DobDay" value="@(Model.SearchFilters.CustomFilterText.DobDay > 0 ? Model.SearchFilters.CustomFilterText.DobDay.ToString() : "")" />
-        <govuk-date-input-month name="SearchFilters.CustomFilterText.DobMonth" value="@(Model.SearchFilters.CustomFilterText.DobMonth > 0 ? Model.SearchFilters.CustomFilterText.DobMonth.ToString() : "")" />
-        <govuk-date-input-year name="SearchFilters.CustomFilterText.DobYear" value="@(Model.SearchFilters.CustomFilterText.DobYear > 0 ? Model.SearchFilters.CustomFilterText.DobYear.ToString() : "")" />
+            <govuk-date-input-day name="SearchFilters.CustomFilterText.DobDay" value="@(Model.SearchFilters.CustomFilterText.DobDay > 0 ? Model.SearchFilters.CustomFilterText.DobDay.ToString() : null)" />
+            <govuk-date-input-month name="SearchFilters.CustomFilterText.DobMonth" value="@(Model.SearchFilters.CustomFilterText.DobMonth > 0 ? Model.SearchFilters.CustomFilterText.DobMonth.ToString() : null)" />
+            <govuk-date-input-year name="SearchFilters.CustomFilterText.DobYear" value="@(Model.SearchFilters.CustomFilterText.DobYear > 0 ? Model.SearchFilters.CustomFilterText.DobYear.ToString() : null)" />
         </govuk-date-input-fieldset>
     </govuk-date-input>
     <govuk-button id="submit--ok" class="webapp-filter-button-margin webapp-filter-accordion-button" type="submit">OK</govuk-button>

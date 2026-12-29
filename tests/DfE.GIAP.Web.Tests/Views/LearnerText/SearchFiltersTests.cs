@@ -23,9 +23,11 @@ public sealed class SearchFiltersTests : IClassFixture<HostFixture>
         Assert.Equal(count, document.QuerySelectorAll(".govuk-accordion__section-content form").Length);
         Assert.Equal(count, document.QuerySelectorAll(".govuk-accordion__section-content .govuk-button").Length);
         Assert.Null(document.QuerySelector("[aria-labelledby*='filter--search']"));
-        Assert.NotNull(document.QuerySelector("input.govuk-date-input__input[name='SearchFilters.CustomFilterText.DobDay']"));
-        Assert.NotNull(document.QuerySelector("input.govuk-date-input__input[name='SearchFilters.CustomFilterText.DobMonth']"));
-        Assert.NotNull(document.QuerySelector("input.govuk-date-input__input[name='SearchFilters.CustomFilterText.DobYear']"));
+        foreach (string part in new[] { "DobDay", "DobMonth", "DobYear" })
+        {
+            IElement input = Assert.IsType<IElement>(document.QuerySelector($"input.govuk-date-input__input[name='SearchFilters.CustomFilterText.{part}']"), exactMatch: false);
+            Assert.Null(input.GetAttribute("value"));
+        }
         Assert.NotNull(document.QuerySelector("input[name='SelectedSexValues']"));
         Assert.NotNull(document.QuerySelector("button.app-button-as-link[name='surnameFilter']"));
     }
@@ -107,6 +109,33 @@ public sealed class SearchFiltersTests : IClassFixture<HostFixture>
 
         IHtmlCollection<IElement> checkboxes = document.QuerySelectorAll("input.govuk-checkboxes__input[name='SelectedSexValues']");
         Assert.Equal(new[] { "F", "M" }, checkboxes.Select(checkbox => checkbox.GetAttribute("value")));
+    }
+
+    [Fact]
+    public async Task DateFilter_RetainsEnteredDateParts()
+    {
+        LearnerTextSearchViewModel model = NewModel(false);
+        model.SearchFilters.CustomFilterText.DobDay = 12;
+        model.SearchFilters.CustomFilterText.DobMonth = 6;
+        model.SearchFilters.CustomFilterText.DobYear = 2015;
+
+        IHtmlDocument document = await _hostFixture.RenderViewAsync("/Views/Shared/LearnerText/_SearchFilters.cshtml", model);
+
+        Assert.Equal("12", document.QuerySelector("input.govuk-date-input__input[name='SearchFilters.CustomFilterText.DobDay']")?.GetAttribute("value"));
+        Assert.Equal("6", document.QuerySelector("input.govuk-date-input__input[name='SearchFilters.CustomFilterText.DobMonth']")?.GetAttribute("value"));
+        Assert.Equal("2015", document.QuerySelector("input.govuk-date-input__input[name='SearchFilters.CustomFilterText.DobYear']")?.GetAttribute("value"));
+    }
+
+    [Fact]
+    public async Task SearchFilters_RenderWithoutAvailableFacets()
+    {
+        LearnerTextSearchViewModel model = NewModel(true);
+        model.Filters = [];
+
+        IHtmlDocument document = await _hostFixture.RenderViewAsync("/Views/Shared/LearnerText/_SearchFilters.cshtml", model);
+
+        Assert.Equal(5, document.QuerySelectorAll(".govuk-accordion__section-content form").Length);
+        Assert.Empty(document.QuerySelectorAll("button.app-button-as-link, input.govuk-checkboxes__input"));
     }
 
     private static void AssertErrorReference(IHtmlDocument document, IElement input)
