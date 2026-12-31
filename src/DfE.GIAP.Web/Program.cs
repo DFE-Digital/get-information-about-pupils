@@ -28,7 +28,7 @@ WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
 // Load configuration
 builder.Configuration
-    .ConfigureSettings();
+    .ConfigureSettings(builder.Environment.EnvironmentName, args);
 
 ConfigurationManager configuration = builder.Configuration;
 
@@ -145,7 +145,10 @@ else
 app.UseHsts();
 
 // Middleware pipeline
-app.UseStatusCodePagesWithReExecute("/error/{0}");
+// Let Hangfire return its own 401/403 responses instead of re-executing the app's error route.
+app.UseWhen(
+    context => !context.Request.Path.StartsWithSegments("/_hangfire"),
+    branch => branch.UseStatusCodePagesWithReExecute("/error/{0}"));
 app.UseHttpsRedirection();
 app.UseGovUkFrontend();
 app.UseStaticFiles();

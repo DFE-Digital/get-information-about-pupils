@@ -9,57 +9,98 @@ public class HangfireDashboardAuthorizationFilterTests
     [Fact]
     public void AllowsAuthenticatedEmailInList()
     {
-        HangfireDashboardAuthorizationFilter filter = CreateFilter("another@example.com, Developer@Example.com");
+        // Arrange
+        string[] allowedList = ["another@example.com", "Developer@Example.com"];
+        HangfireDashboardAuthorizationFilter filter = CreateFilter(allowedList);
 
-        Assert.True(filter.IsAllowed(User("Developer@Example.com")));
+        // Act
+        bool isAllowed = filter.IsAllowed(User("Developer@Example.com"));
+
+        // Assert
+        Assert.True(isAllowed);
     }
 
     [Fact]
     public void DeniesOtherAuthenticatedUser()
     {
-        HangfireDashboardAuthorizationFilter filter = CreateFilter("developer@example.com");
+        // Arrange
+        string[] allowedList = ["developer@example.com"];
+        HangfireDashboardAuthorizationFilter filter = CreateFilter(allowedList);
 
-        Assert.False(filter.IsAllowed(User("other@example.com")));
+        // Act
+        bool isAllowed = filter.IsAllowed(User("other@example.com"));
+
+        // Assert
+        Assert.False(isAllowed);
     }
 
     [Fact]
     public void DeniesGiapAdminWhoIsNotInList()
     {
-        HangfireDashboardAuthorizationFilter filter = CreateFilter("developer@example.com");
+        // Arrange
+        string[] allowedList = ["developer@example.com"];
+        HangfireDashboardAuthorizationFilter filter = CreateFilter(allowedList);
 
-        Assert.False(filter.IsAllowed(User("admin@example.com", role: "GIAPAdmin")));
+        // Act
+        bool isAllowed = filter.IsAllowed(User("admin@example.com", role: "GIAPAdmin"));
+
+        // Assert
+        Assert.False(isAllowed);
     }
 
     [Fact]
     public void DeniesSignedOutUserEvenWhenEmailMatches()
     {
-        HangfireDashboardAuthorizationFilter filter = CreateFilter("developer@example.com");
+        // Arrange
+        string[] allowedList = ["developer@example.com"];
+        HangfireDashboardAuthorizationFilter filter = CreateFilter(allowedList);
 
-        Assert.False(filter.IsAllowed(User("developer@example.com", authenticated: false)));
+        // Act
+        bool isAllowed = filter.IsAllowed(User("developer@example.com", authenticated: false));
+
+        // Assert
+        Assert.False(isAllowed);
     }
 
     [Fact]
     public void DeniesUserWithoutEmail()
     {
-        HangfireDashboardAuthorizationFilter filter = CreateFilter("developer@example.com");
+        // Arrange
+        string[] allowedList = ["developer@example.com"];
+        HangfireDashboardAuthorizationFilter filter = CreateFilter(allowedList);
 
-        Assert.False(filter.IsAllowed(User(null)));
+        // Act
+        bool isAllowed = filter.IsAllowed(User(null));
+
+        // Assert
+        Assert.False(isAllowed);
     }
 
     [Fact]
     public void DeniesEveryoneWhenListIsMissing()
     {
+        // Arrange
         HangfireDashboardAuthorizationFilter filter = CreateFilter();
 
-        Assert.False(filter.IsAllowed(User("developer@example.com")));
+        // Act
+        bool isAllowed = filter.IsAllowed(User("developer@example.com"));
+
+        // Assert
+        Assert.False(isAllowed);
     }
 
     [Fact]
     public void DeniesEveryoneWhenListIsEmpty()
     {
-        HangfireDashboardAuthorizationFilter filter = CreateFilter("");
+        // Arrange
+        string[] allowedList = [""];
+        HangfireDashboardAuthorizationFilter filter = CreateFilter(allowedList);
 
-        Assert.False(filter.IsAllowed(User("developer@example.com")));
+        // Act
+        bool isAllowed = filter.IsAllowed(User("developer@example.com"));
+
+        // Assert
+        Assert.False(isAllowed);
     }
 
     private static HangfireDashboardAuthorizationFilter CreateFilter(params string[] emails)
