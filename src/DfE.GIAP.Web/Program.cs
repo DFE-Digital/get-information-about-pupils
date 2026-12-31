@@ -7,6 +7,7 @@ using DfE.GIAP.Core.PreparedDownloads;
 using DfE.GIAP.Core.Users;
 using DfE.GIAP.Web.Extensions.Startup;
 using DfE.GIAP.Web.Features.Auth;
+using DfE.GIAP.Web.Features.Hangfire;
 using DfE.GIAP.Web.Features.Downloads.Services;
 using DfE.GIAP.Web.Features.Logging.Middleware;
 using DfE.GIAP.Web.Features.Logging.Sentry;
@@ -27,7 +28,7 @@ WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
 // Load configuration
 builder.Configuration
-    .ConfigureSettings();
+    .ConfigureSettings(builder.Environment.EnvironmentName, args);
 
 ConfigurationManager configuration = builder.Configuration;
 
@@ -94,7 +95,10 @@ if (builder.Environment.IsLocal())
 {
     // Watches Styles/*.scss and recompiles wwwroot/css/app.css while the app is running.
     builder.Services.AddSassCompiler();
+}
 
+if (builder.Environment.IsLocal() || builder.Environment.IsK8s())
+{
     // Storage for the Hangfire dashboard only; jobs are processed by the Worker, so no server is added here.
     // The schema name must match the one used by the Worker.
     builder.Services.AddHangfire(hangfireConfiguration => hangfireConfiguration
@@ -141,7 +145,10 @@ else
 app.UseHsts();
 
 // Middleware pipeline
-app.UseStatusCodePagesWithReExecute("/error/{0}");
+// Let Hangfire return its own 401/403 responses instead of re-executing the app's error route.
+app.UseWhen(
+    context => !context.Request.Path.StartsWithSegments("/_hangfire"),
+    branch => branch.UseStatusCodePagesWithReExecute("/error/{0}"));
 app.UseHttpsRedirection();
 app.UseGovUkFrontend();
 app.UseStaticFiles();
@@ -151,11 +158,14 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 
-if (app.Environment.IsLocal())
+if (app.Environment.IsLocal() || app.Environment.IsK8s())
 {
     // Registered ahead of the consent check and security headers so the dashboard isn't redirected to the consent
-    // page and its scripts aren't blocked by the CSP. Hangfire only allows local requests by default.
-    app.UseHangfireDashboard("/_hangfire");
+    // page and its scripts aren't blocked by the CSP.
+    app.UseHangfireDashboard("/_hangfire", new DashboardOptions
+    {
+        Authorization = [new HangfireDashboardAuthorizationFilter(configuration)]
+    });
 }
 
 app.UseConsentCheck();

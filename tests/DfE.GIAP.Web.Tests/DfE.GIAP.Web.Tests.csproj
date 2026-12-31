@@ -20,4 +20,9 @@
     <ProjectReference Include="..\DfE.GIAP.SharedTests\DfE.GIAP.SharedTests.csproj" />
     <ProjectReference Include="..\..\src\DfE.GIAP.Web\DfE.GIAP.Web.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Views\Glossary\" />
+    <Folder Include="Views\PreparedDownloads\" />
+    <Folder Include="Views\ReleaseTimetable\" />
+  </ItemGroup>
 </Project>

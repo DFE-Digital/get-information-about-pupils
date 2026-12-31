@@ -174,8 +174,24 @@ Hangfire stores its jobs in the GIAP database (`ConnectionStrings:GiapDb`) in it
 creates on startup; the schema isn't managed by EF Core migrations. Recurring jobs are registered in
 `Jobs/RecurringJobsRegistrar.cs`.
 
-Job classes live in `src/DfE.GIAP.Core/Jobs` rather than the Worker, so that the web app's local Hangfire dashboard can
-load them when a job is triggered from it.
+Job classes live in `src/DfE.GIAP.Core/Jobs` rather than the Worker, so that the web app's Hangfire dashboard can
+load them when a job is triggered from it. The web app serves `/_hangfire` in Local and Kubernetes environments,
+using the Worker's PostgreSQL storage; it does not run a Hangfire server. Access requires DfE Sign-in and an email
+address in `HangfireDashboard:AllowedEmails`. The setting is a comma-separated list; when missing or empty it denies
+everyone, including GIAP admins. Keep real addresses out of `appsettings.json` and the Terraform configuration.
+
+For local development, add the allow-list to User Secrets (the `just set-secret` command is described below):
+
+```sh
+just set-secret HangfireDashboard:AllowedEmails "developer1@example.com,developer2@example.com"
+```
+
+For each AKS environment, add a secret named `HangfireDashboard--AllowedEmails` to its `app` Key Vault, with the
+comma-separated email addresses as its value. The `application_configuration` Terraform module imports application
+Key Vault secrets into the Kubernetes secret used by the web app; `--` becomes `__` in the environment variable name,
+which .NET reads as `HangfireDashboard:AllowedEmails`. Deploy that environment after setting the Key Vault secret so
+the pod receives the new value. The Worker receives the same Kubernetes secret but does not use this setting.
+
 
 ```sh
 ## cd src/DfE.GIAP.Worker/
